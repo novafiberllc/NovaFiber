@@ -229,6 +229,7 @@ test("returns weekday slots and excludes started same-day windows", () => {
   const now = new Date("2026-01-12T15:30:00.000Z");
   const slots = getAvailableAppointmentSlots("2026-01-12", now);
   assert.equal(slots[0].id, "10:00-11:00");
+  assert.equal(slots.at(-1).id, "18:00-19:00");
   assert.equal(slots.some((slot) => slot.id === "09:00-10:00"), false);
   assert.deepEqual(getAvailableAppointmentSlots("2026-01-17", now), []);
 });
