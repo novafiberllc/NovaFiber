@@ -2,6 +2,7 @@ import { businessInfo } from "@/lib/business";
 
 const productionPaths = [
   "",
+  "/instant-quote",
   "/service-area",
   "/services/couch-sofa-cleaning",
   "/services/upholstery-cleaning",

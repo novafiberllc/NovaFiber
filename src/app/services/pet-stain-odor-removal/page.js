@@ -206,10 +206,9 @@ export default function PetStainOdorRemovalPage() {
             message: petTreatmentQuoteMessage,
           }}
           secondaryAction={{
-            label: "Call Us",
-            href: contactLinks.telephone,
-            actionType: "phone",
-            ariaLabel: "Call NovaFiber",
+            label: "Build Instant Estimate",
+            href: "/instant-quote?service=pet-stain-odor-removal",
+            ariaLabel: "Build a pet stain and odor treatment estimate",
           }}
           backgroundImage="/image/services/pet-stain-odor-removal.jpg"
           backgroundPositionClassName="bg-left md:bg-center"

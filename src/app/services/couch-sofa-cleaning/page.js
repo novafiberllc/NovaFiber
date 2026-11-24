@@ -6,6 +6,8 @@ import Hero from "@/app/components/shared/Hero";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { businessInfo, contactLinks } from "@/lib/business";
 import { couchSofaFaqs } from "@/lib/couch-sofa-cleaning";
+import { quoteServiceMap } from "@/lib/instant-quote-config.mjs";
+import { formatUsd } from "@/lib/instant-quote.mjs";
 import { serviceAreas } from "@/lib/service-area";
 
 const canonicalUrl = `${businessInfo.siteUrl}/services/couch-sofa-cleaning`;
@@ -155,13 +157,9 @@ const processSteps = [
   },
 ];
 
-const prices = [
-  ["2 Seats", "$109"],
-  ["3 Seats", "$129"],
-  ["4 Seats", "$139"],
-  ["5 Seats", "$149"],
-  ["6 Seats", "$159"],
-];
+const prices = quoteServiceMap
+  .get("couch-sofa-cleaning")
+  .variants.map((variant) => [variant.name, formatUsd(variant.unitPriceCents)]);
 
 const priceFactors = [
   "Size of the furniture",
@@ -196,10 +194,9 @@ export default function CouchSofaCleaningPage() {
           description="Professional deep cleaning for sofas, couches and sectionals in Bolingbrook and surrounding Chicago suburbs. We help remove built-up dirt, everyday spills, stains and odors using cleaning methods selected for the material and condition of the furniture."
           primaryAction={{ type: "responsiveQuote" }}
           secondaryAction={{
-            label: "Call Us",
-            href: contactLinks.telephone,
-            actionType: "phone",
-            ariaLabel: "Call NovaFiber",
+            label: "Build Instant Estimate",
+            href: "/instant-quote?service=couch-sofa-cleaning",
+            ariaLabel: "Build a couch and sofa cleaning estimate",
           }}
           backgroundImage="/image/services/couch-sofa/hero.jpg"
           backgroundPosition="center"

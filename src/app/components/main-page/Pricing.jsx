@@ -1,41 +1,32 @@
+import Link from "next/link";
+import { Calculator } from "lucide-react";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { contactLinks } from "@/lib/business";
+import { quoteServiceMap } from "@/lib/instant-quote-config.mjs";
+import { formatUsd } from "@/lib/instant-quote.mjs";
 
+const priceNotes = {
+  "couch-sofa-cleaning": "Send us photos for a more accurate quote.",
+  "mattress-cleaning": "Starting prices may vary depending on mattress condition, stains and additional treatment required.",
+  "upholstery-cleaning": "Pricing may vary depending on size, material and condition.",
+};
 const pricingGroups = [
-  {
-    title: "Couch & Sofa Cleaning",
-    items: [
-      { name: "2 Seats", price: "$109" },
-      { name: "3 Seats", price: "$129" },
-      { name: "4 Seats", price: "$139" },
-      { name: "5 Seats", price: "$149" },
-      { name: "6 Seats", price: "$159" },
-    ],
-    note: "Send us photos for a more accurate quote.",
-  },
-  {
-    title: "Mattress Cleaning",
-    items: [
-      { name: "King", price: "$139" },
-      { name: "Queen", price: "$129" },
-      { name: "Full", price: "$119" },
-      { name: "Twin XL", price: "$109" },
-      { name: "Twin", price: "$99" },
-    ],
-    note: "Starting prices may vary depending on mattress condition, stains and additional treatment required.",
-  },
-  {
-    title: "Other Upholstery",
-    items: [
-      { name: "Loveseat", price: "$99" },
-      { name: "Armchair", price: "$39" },
-      { name: "Ottoman", price: "$25" },
-      { name: "Chair / Barstool", price: "$5" },
-    ],
-    note: "Pricing may vary depending on size, material and condition.",
-  },
-];
+  "couch-sofa-cleaning",
+  "mattress-cleaning",
+  "upholstery-cleaning",
+].map((serviceId) => {
+  const service = quoteServiceMap.get(serviceId);
+  return {
+    title: serviceId === "upholstery-cleaning" ? "Other Upholstery" : service.name,
+    items: service.variants.map((variant) => ({
+      name: variant.name,
+      price: formatUsd(variant.unitPriceCents),
+    })),
+    note: priceNotes[serviceId],
+  };
+});
+const carpetRoomPrice = quoteServiceMap.get("carpet-cleaning").variants[0].unitPriceCents;
 
 function PriceCard({ group }) {
   return (
@@ -73,7 +64,7 @@ function CarpetPriceCard() {
 
       <p className="mt-7 text-gray-500">
         <span className="text-lg">{"from "}</span>
-        <span className="text-4xl font-bold text-gray-900">$50</span>
+        <span className="text-4xl font-bold text-gray-900">{formatUsd(carpetRoomPrice)}</span>
         <span className="text-lg text-gray-700">{" per room"}</span>
       </p>
 
@@ -132,6 +123,13 @@ export default function Pricing() {
           </p>
 
           <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+            <Link
+              href="/instant-quote"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded bg-amber-700 px-4 py-3 text-center font-bold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700"
+            >
+              <Calculator aria-hidden="true" size={19} />
+              Build Instant Estimate
+            </Link>
             <ResponsiveQuoteLink className="rounded bg-amber-700 px-4 py-3 text-center font-bold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700" />
             <a
               href={contactLinks.telephone}

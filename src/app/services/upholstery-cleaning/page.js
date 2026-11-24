@@ -5,6 +5,8 @@ import ActionIcon from "@/app/components/shared/ActionIcon";
 import Hero from "@/app/components/shared/Hero";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { businessInfo, contactLinks } from "@/lib/business";
+import { quoteServiceMap } from "@/lib/instant-quote-config.mjs";
+import { formatUsd } from "@/lib/instant-quote.mjs";
 import { serviceAreas } from "@/lib/service-area";
 import { upholsteryFaqs } from "@/lib/upholstery-cleaning";
 
@@ -165,12 +167,9 @@ const processSteps = [
   },
 ];
 
-const prices = [
-  ["Loveseat", "$99"],
-  ["Armchair", "$39"],
-  ["Ottoman", "$25"],
-  ["Chair / Barstool", "$5"],
-];
+const prices = quoteServiceMap
+  .get("upholstery-cleaning")
+  .variants.map((variant) => [variant.name, formatUsd(variant.unitPriceCents)]);
 
 const priceFactors = [
   "Type and size of the item",
@@ -208,10 +207,9 @@ export default function UpholsteryCleaningPage() {
             message: upholsteryQuoteMessage,
           }}
           secondaryAction={{
-            label: "Call Us",
-            href: contactLinks.telephone,
-            actionType: "phone",
-            ariaLabel: "Call NovaFiber",
+            label: "Build Instant Estimate",
+            href: "/instant-quote?service=upholstery-cleaning",
+            ariaLabel: "Build an upholstery cleaning estimate",
           }}
           backgroundImage="/image/services/upholstery-cleaning.jpg"
           backgroundPosition="center"

@@ -5,6 +5,8 @@ import ActionIcon from "@/app/components/shared/ActionIcon";
 import Hero from "@/app/components/shared/Hero";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { businessInfo, contactLinks } from "@/lib/business";
+import { quoteServiceMap } from "@/lib/instant-quote-config.mjs";
+import { formatUsd } from "@/lib/instant-quote.mjs";
 import { serviceAreas } from "@/lib/service-area";
 import { mattressFaqs } from "@/lib/mattress-cleaning";
 
@@ -165,13 +167,9 @@ const processSteps = [
   },
 ];
 
-const prices = [
-  ["King", "$139"],
-  ["Queen", "$129"],
-  ["Full", "$119"],
-  ["Twin XL", "$109"],
-  ["Twin", "$99"],
-];
+const prices = quoteServiceMap
+  .get("mattress-cleaning")
+  .variants.map((variant) => [variant.name, formatUsd(variant.unitPriceCents)]);
 
 const priceFactors = [
   "Mattress size",
@@ -209,10 +207,9 @@ export default function MattressCleaningPage() {
             message: mattressQuoteMessage,
           }}
           secondaryAction={{
-            label: "Call Us",
-            href: contactLinks.telephone,
-            actionType: "phone",
-            ariaLabel: "Call NovaFiber",
+            label: "Build Instant Estimate",
+            href: "/instant-quote?service=mattress-cleaning",
+            ariaLabel: "Build a mattress cleaning estimate",
           }}
           backgroundImage="/image/services/mattress-cleaning.jpg"
           backgroundPositionClassName="bg-left md:bg-center"
