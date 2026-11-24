@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
+import CityCombobox from "./CityCombobox";
 import SelectField from "./SelectField";
-import { appointmentConfig } from "@/lib/appointment-config.mjs";
 import { serviceAreas } from "@/lib/service-area";
 
 const inputClass = (hasError = false) =>
@@ -30,6 +30,7 @@ export default function ContactForm({
   availableSlots,
   minDate,
   appointmentNotice,
+  submissionMode,
 }) {
   const normalizedCity = contact.city.trim().toLowerCase().replace(/,\s*il$/i, "");
   const matchedCity = serviceAreas.find(
@@ -60,7 +61,9 @@ export default function ContactForm({
         Your Contact Details
       </h3>
       <p className="mt-3 text-gray-600">
-        Required fields are marked with an asterisk. In demo mode, no request is sent to NovaFiber.
+        {submissionMode === "demo"
+          ? "Required fields are marked with an asterisk. In demo mode, no request is sent to NovaFiber."
+          : "Required fields are marked with an asterisk. NovaFiber will use these details only to respond to this service request."}
       </p>
 
       <div className="mt-7 grid gap-5 sm:grid-cols-2">
@@ -74,16 +77,12 @@ export default function ContactForm({
           <input {...field("phone")} type="tel" autoComplete="tel" maxLength="30" placeholder="(331) 555-0123" className={inputClass(Boolean(errors.phone))} />
           <FieldError id="phone-error" message={errors.phone} />
         </label>
-        <label className="font-medium text-gray-800">
-          City *
-          <input {...field("city")} type="text" autoComplete="address-level2" maxLength="100" list="service-area-cities" className={inputClass(Boolean(errors.city))} />
-          <datalist id="service-area-cities">
-            {serviceAreas.map((area) => (
-              <option key={area} value={area.replace(/,\s*IL$/i, "")} />
-            ))}
-          </datalist>
-          <FieldError id="city-error" message={errors.city} />
-        </label>
+        <CityCombobox
+          value={contact.city}
+          onChange={(value) => onChange("city", value)}
+          onBlur={() => onBlur("city")}
+          error={errors.city}
+        />
         <label className="font-medium text-gray-800">
           ZIP Code *
           <input {...field("zipCode")} type="text" inputMode="numeric" autoComplete="postal-code" maxLength="10" placeholder="60440" className={inputClass(Boolean(errors.zipCode))} />
@@ -156,11 +155,6 @@ export default function ContactForm({
           <p className="text-sm text-gray-600">
             Your preferred appointment time is a request and will be confirmed by NovaFiber.
           </p>
-          {!appointmentConfig.isConfirmed && (
-            <p className="mt-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-950">
-              Demo availability uses temporary weekday testing hours. NovaFiber’s actual schedule must be confirmed before live launch.
-            </p>
-          )}
           {appointmentNotice && (
             <p className="mt-2 text-sm font-medium text-amber-800" role="status">{appointmentNotice}</p>
           )}

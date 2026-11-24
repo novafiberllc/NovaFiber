@@ -18,6 +18,73 @@ import {
   setQuoteItemQuantity,
   toggleQuoteService,
 } from "../src/lib/quote-selection.mjs";
+import {
+  buildFormspreeFields,
+  getFormspreeEndpoint,
+  getQuoteSubmissionMode,
+  submitLiveQuote,
+  submitQuote,
+} from "../src/lib/quote-submission.mjs";
+import { serviceAreaCities } from "../src/lib/service-area.js";
+
+function createLiveQuotePayload({ email = "alex@example.com" } = {}) {
+  return {
+    requestId: "NQ-ABC12345",
+    clientSubmissionId: "11111111-2222-4333-8444-555555555555",
+    submissionMode: "live",
+    estimate: calculateEstimate([
+      { serviceId: "couch-sofa-cleaning", variantId: "2-seats", quantity: 1 },
+      { serviceId: "upholstery-cleaning", variantId: "armchair", quantity: 2 },
+      { serviceId: "pet-stain-odor-removal", variantId: "treatment", quantity: 1 },
+    ]),
+    contact: {
+      fullName: "Alex Customer",
+      phone: "331-555-0123",
+      email,
+      city: "Bolingbrook",
+      zipCode: "60440",
+      contactPreference: "text",
+      preferredAppointmentDate: "2027-01-04",
+      preferredTimeSlot: "10:00-11:00",
+      notes: "Call on arrival",
+    },
+    serviceDetails: {
+      "couch-sofa-cleaning": { notes: "Light fabric" },
+      "pet-stain-odor-removal": {
+        surface: "carpet",
+        problem: "odors",
+        notes: "Near entry",
+      },
+    },
+    serviceAreaStatus: "listed_general_service_area",
+    attribution: {
+      utm_source: "google",
+      utm_medium: "cpc",
+      utm_campaign: "winter-cleaning",
+    },
+    pageUrl: "https://novafiber.org/instant-quote",
+    submittedAt: "2026-11-24T18:30:00.000Z",
+  };
+}
+
+function mockFormspreeResponse(status, data, { rawBody } = {}) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    text: async () => rawBody ?? JSON.stringify(data),
+  };
+}
+
+test("keeps service-area city options in alphabetical order", () => {
+  const collator = new Intl.Collator("en-US", { sensitivity: "base" });
+  const independentlySorted = [...serviceAreaCities].sort((firstCity, secondCity) =>
+    collator.compare(firstCity, secondCity),
+  );
+
+  assert.deepEqual(serviceAreaCities, independentlySorted);
+  assert.equal(serviceAreaCities[0], "Addison");
+  assert.equal(serviceAreaCities.at(-1), "Wheaton");
+});
 
 test("starts with no selected services or quote items", () => {
   const state = createQuoteSelectionState();
@@ -316,4 +383,186 @@ test("review data includes every service, contact field, appointment and area st
     review.contactRows.find(([label]) => label === "Service Area Verification")[1],
     /Listed general service area/,
   );
+});
+
+test("validates Formspree form IDs without accepting placeholders or full URLs", () => {
+  assert.equal(
+    getFormspreeEndpoint("abcd1234"),
+    "https://formspree.io/f/abcd1234",
+  );
+  assert.equal(getFormspreeEndpoint("YOUR_FORM_ID"), null);
+  assert.equal(getFormspreeEndpoint("https://formspree.io/f/abcd1234"), null);
+  assert.equal(getFormspreeEndpoint("bad/id"), null);
+});
+
+test("LIVE mode is not configured until a valid Formspree ID exists", () => {
+  const previousMode = process.env.QUOTE_SUBMISSION_MODE;
+  const previousFormId = process.env.FORMSPREE_FORM_ID;
+
+  try {
+    process.env.QUOTE_SUBMISSION_MODE = "live";
+    delete process.env.FORMSPREE_FORM_ID;
+    assert.equal(getQuoteSubmissionMode(), "not_configured");
+
+    process.env.QUOTE_SUBMISSION_MODE = '  "LIVE"  ';
+    process.env.FORMSPREE_FORM_ID = "  'abcd1234'  ";
+    assert.equal(getQuoteSubmissionMode(), "live");
+
+    process.env.QUOTE_SUBMISSION_MODE = "demo";
+    assert.equal(getQuoteSubmissionMode(), "demo");
+
+    process.env.QUOTE_SUBMISSION_MODE = "liv";
+    assert.equal(getQuoteSubmissionMode(), "not_configured");
+  } finally {
+    if (previousMode === undefined) delete process.env.QUOTE_SUBMISSION_MODE;
+    else process.env.QUOTE_SUBMISSION_MODE = previousMode;
+    if (previousFormId === undefined) delete process.env.FORMSPREE_FORM_ID;
+    else process.env.FORMSPREE_FORM_ID = previousFormId;
+  }
+});
+
+test("DEMO submission never calls Formspree", async () => {
+  let fetchCalls = 0;
+  const result = await submitQuote(createLiveQuotePayload(), {
+    mode: "demo",
+    formId: "abcd1234",
+    fetchImpl: async () => {
+      fetchCalls += 1;
+      throw new Error("DEMO must not call fetch");
+    },
+  });
+
+  assert.equal(result.status, "demo_validated");
+  assert.equal(fetchCalls, 0);
+});
+
+test("builds complete Formspree fields from server-calculated quote data", () => {
+  const fields = buildFormspreeFields(createLiveQuotePayload());
+
+  assert.equal(fields.request_id, "NQ-ABC12345");
+  assert.equal(fields.submission_mode, "LIVE");
+  assert.equal(fields.name, "Alex Customer");
+  assert.equal(fields.email, "alex@example.com");
+  assert.equal(fields.preferred_time_window, "10:00 AM – 11:00 AM");
+  assert.equal(fields.utm_source, "google");
+  assert.equal(fields.service_1_name, "Couch & Sofa Cleaning");
+  assert.equal(fields.service_1_line_starting_price, "$109");
+  assert.equal(fields.service_2_quantity, "2");
+  assert.equal(fields.service_2_line_starting_price, "$78");
+  assert.equal(fields.service_3_line_starting_price, "Price upon review");
+  assert.equal(fields.service_3_surface_type, "Carpet");
+  assert.equal(fields.service_3_main_concern, "Odors");
+  assert.equal(fields.estimated_starting_subtotal, "$187");
+  assert.match(fields.message, /NEW NOVAFIBER INSTANT QUOTE REQUEST/);
+  assert.match(fields.message, /Couch & Sofa Cleaning/);
+  assert.match(fields.message, /Unit Starting Price: \$39/);
+  assert.match(fields.message, /Treatment Area Quantity: 1/);
+  assert.match(fields.message, /Additional treatment pricing is not included/);
+  assert.match(fields.message, /utm_campaign: winter-cleaning/);
+  assert.match(fields.subject, /From \$187/);
+});
+
+test("omits an optional customer email and sanitizes the email subject", () => {
+  const payload = createLiveQuotePayload({ email: "" });
+  payload.contact.fullName = `${"A".repeat(200)}\r\nBcc: victim@example.com`;
+  const fields = buildFormspreeFields(payload);
+
+  assert.equal("email" in fields, false);
+  assert.equal(fields.subject.includes("\r"), false);
+  assert.equal(fields.subject.includes("\n"), false);
+  assert.ok(fields.subject.length <= 160);
+});
+
+test("LIVE submission posts URL-encoded fields to the configured Formspree endpoint", async () => {
+  let request;
+  const result = await submitLiveQuote(createLiveQuotePayload(), {
+    formId: "abcd1234",
+    fetchImpl: async (url, options) => {
+      request = { url, options };
+      return mockFormspreeResponse(200, { ok: true, next: "/thanks" });
+    },
+  });
+
+  assert.equal(result.status, "accepted");
+  assert.equal(request.url, "https://formspree.io/f/abcd1234");
+  assert.equal(request.options.method, "POST");
+  assert.equal(request.options.headers.Accept, "application/json");
+  assert.match(request.options.headers["Content-Type"], /urlencoded/);
+  assert.equal(request.options.headers.Origin, "https://novafiber.org");
+  assert.equal(
+    request.options.headers.Referer,
+    "https://novafiber.org/instant-quote",
+  );
+  assert.ok(request.options.body instanceof URLSearchParams);
+  assert.equal(request.options.body.get("request_id"), "NQ-ABC12345");
+  assert.equal(request.options.body.get("service_3_pricing_status"), "Price upon review");
+});
+
+test("LIVE submission fails closed when the Formspree ID is missing", async () => {
+  let fetchCalls = 0;
+  const result = await submitLiveQuote(createLiveQuotePayload(), {
+    formId: "",
+    fetchImpl: async () => {
+      fetchCalls += 1;
+    },
+  });
+
+  assert.equal(result.status, "not_configured");
+  assert.equal(fetchCalls, 0);
+});
+
+test("maps Formspree validation, rate-limit and server errors", async () => {
+  const validation = await submitLiveQuote(createLiveQuotePayload(), {
+    formId: "abcd1234",
+    fetchImpl: async () =>
+      mockFormspreeResponse(422, { errors: [{ message: "Invalid email" }] }),
+  });
+  const rateLimited = await submitLiveQuote(createLiveQuotePayload(), {
+    formId: "abcd1234",
+    fetchImpl: async () => mockFormspreeResponse(429, { error: "rate limit" }),
+  });
+  const serverError = await submitLiveQuote(createLiveQuotePayload(), {
+    formId: "abcd1234",
+    fetchImpl: async () => mockFormspreeResponse(500, { error: "server" }),
+  });
+
+  assert.equal(validation.status, "provider_error");
+  assert.equal(validation.httpStatus, 422);
+  assert.equal(rateLimited.status, "rate_limited");
+  assert.match(rateLimited.message, /wait a few minutes/i);
+  assert.equal(serverError.status, "provider_error");
+  assert.match(serverError.message, /temporarily unavailable/i);
+});
+
+test("does not turn an invalid successful Formspree response into success", async () => {
+  const result = await submitLiveQuote(createLiveQuotePayload(), {
+    formId: "abcd1234",
+    fetchImpl: async () =>
+      mockFormspreeResponse(200, null, { rawBody: "<html>unexpected</html>" }),
+  });
+
+  assert.equal(result.status, "delivery_uncertain");
+  assert.match(result.message, /may have been accepted/i);
+});
+
+test("treats a Formspree timeout as ambiguous and does not retry", async () => {
+  let fetchCalls = 0;
+  const result = await submitLiveQuote(createLiveQuotePayload(), {
+    formId: "abcd1234",
+    timeoutMs: 5,
+    fetchImpl: async (_url, { signal }) => {
+      fetchCalls += 1;
+      return new Promise((_resolve, reject) => {
+        signal.addEventListener("abort", () => {
+          const error = new Error("aborted");
+          error.name = "AbortError";
+          reject(error);
+        });
+      });
+    },
+  });
+
+  assert.equal(result.status, "delivery_uncertain");
+  assert.equal(fetchCalls, 1);
+  assert.match(result.message, /may have been accepted/i);
 });

@@ -65,6 +65,8 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
   const startedRef = useRef(false);
   const priceViewedRef = useRef(false);
   const submissionInFlightRef = useRef(false);
+  const clientSubmissionIdRef = useRef(null);
+  const leadTrackedRef = useRef(false);
   const wizardRef = useRef(null);
 
   const quoteValidation = useMemo(
@@ -254,7 +256,9 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          clientSubmissionId: crypto.randomUUID(),
+          clientSubmissionId:
+            clientSubmissionIdRef.current ||
+            (clientSubmissionIdRef.current = crypto.randomUUID()),
           selectedServices,
           items,
           serviceDetails,
@@ -263,12 +267,30 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
           pageUrl: `${window.location.origin}${window.location.pathname}`,
         }),
       });
-      const payload = await response.json();
+      let payload;
+      try {
+        payload = await response.json();
+      } catch {
+        throw new Error(
+          "We couldn't confirm your request was received. Please try again or contact NovaFiber directly.",
+        );
+      }
 
       if (!response.ok) {
         if (payload.errors) setServerErrors(payload.errors);
         throw new Error(
-          payload.message || "The demo could not be completed. Please try again.",
+          payload.message ||
+            "We couldn't confirm your request was received. Please try again or contact NovaFiber directly.",
+        );
+      }
+
+      const isAcceptedLive =
+        payload.status === "accepted" && payload.submissionMode === "live";
+      const isValidatedDemo =
+        payload.status === "demo_validated" && payload.submissionMode === "demo";
+      if (!isAcceptedLive && !isValidatedDemo) {
+        throw new Error(
+          "We couldn't confirm your request was received. Please try again or contact NovaFiber directly.",
         );
       }
 
@@ -276,11 +298,21 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
         quote_step: 5,
         quote_mode: payload.submissionMode,
       });
+      if (isAcceptedLive && !leadTrackedRef.current) {
+        leadTrackedRef.current = true;
+        trackEvent("generate_lead", {
+          currency: "USD",
+          value: payload.estimate.pricedSubtotalCents / 100,
+          selected_item_count: payload.estimate.lineItems.length,
+          has_manual_quote: payload.estimate.hasReviewItems,
+        });
+      }
       setResult(payload);
       moveTo(6);
     } catch (error) {
       setSubmitError(
-        error.message || "The demo could not be completed. Please try again.",
+        error.message ||
+          "We couldn't confirm your request was received. Please try again or contact NovaFiber directly.",
       );
     } finally {
       submissionInFlightRef.current = false;
@@ -302,6 +334,8 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
     startedRef.current = false;
     priceViewedRef.current = false;
     submissionInFlightRef.current = false;
+    clientSubmissionIdRef.current = null;
+    leadTrackedRef.current = false;
     requestAnimationFrame(() => wizardRef.current?.focus());
   }
 
@@ -325,15 +359,17 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
     >
       <div className="mb-8">
         <QuoteProgress currentStep={step} />
-        <div className={`mt-5 rounded-xl border px-4 py-3 text-sm ${
-          submissionMode === "demo"
-            ? "border-blue-200 bg-blue-50 text-blue-950"
-            : "border-amber-200 bg-amber-50 text-gray-800"
-        }`}>
-          {submissionMode === "demo"
-            ? "DEMO mode: estimates and validation are real, but no request or email will be created."
-            : "Live submission is not configured. You can explore the estimate, but the final form cannot be delivered yet."}
-        </div>
+        {submissionMode !== "live" && (
+          <div className={`mt-5 rounded-xl border px-4 py-3 text-sm ${
+            submissionMode === "demo"
+              ? "border-blue-200 bg-blue-50 text-blue-950"
+              : "border-amber-200 bg-amber-50 text-gray-800"
+          }`}>
+            {submissionMode === "demo"
+              ? "DEMO mode: estimates and validation are real, but no request or email will be created."
+              : "Live submission is not configured. You can explore the estimate, but the final form cannot be delivered yet."}
+          </div>
+        )}
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
@@ -380,6 +416,7 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
               availableSlots={availableSlots}
               minDate={minAppointmentDate}
               appointmentNotice={appointmentNotice}
+              submissionMode={submissionMode}
             />
             {!contactValidation.isValid && (
               <p className="mt-4 text-sm font-medium text-red-700" role="status">
@@ -401,7 +438,11 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
           />
         )}
         {step === 6 && result && (
-          <DemoConfirmation result={result} onRestart={handleRestart} />
+          <DemoConfirmation
+            result={result}
+            contact={contactValidation.contact}
+            onRestart={handleRestart}
+          />
         )}
 
         {step < 6 && (

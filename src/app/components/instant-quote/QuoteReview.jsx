@@ -2,6 +2,7 @@ import { Pencil } from "lucide-react";
 import EstimateSummary from "./EstimateSummary";
 import { formatUsd } from "@/lib/instant-quote.mjs";
 import { buildQuoteReviewData } from "@/lib/quote-review.mjs";
+import { contactLinks } from "@/lib/business";
 
 function EditButton({ children, onClick }) {
   return (
@@ -105,15 +106,21 @@ export default function QuoteReview({
         </section>
       </div>
 
-      <div className={`mt-6 rounded-xl border px-4 py-3 text-sm ${submissionMode === "demo" ? "border-blue-200 bg-blue-50 text-blue-950" : "border-amber-200 bg-amber-50 text-gray-800"}`}>
-        {submissionMode === "demo"
-          ? "Demo mode: No request or email will be sent."
-          : "Live submission is not configured. No request can be delivered yet."}
-      </div>
+      {submissionMode !== "live" && (
+        <div className={`mt-6 rounded-xl border px-4 py-3 text-sm ${submissionMode === "demo" ? "border-blue-200 bg-blue-50 text-blue-950" : "border-amber-200 bg-amber-50 text-gray-800"}`}>
+          {submissionMode === "demo"
+            ? "Demo mode: No request or email will be sent."
+            : "Live submission is not configured. No request can be delivered yet."}
+        </div>
+      )}
       {submitError && (
-        <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 font-medium text-red-800" role="alert">
-          {submitError}
-        </p>
+        <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-800" role="alert">
+          <p className="font-medium">{submitError}</p>
+          <div className="mt-3 flex flex-wrap gap-4 text-sm font-bold">
+            <a className="underline underline-offset-2" href={contactLinks.telephone}>Call NovaFiber</a>
+            <a className="underline underline-offset-2" href={contactLinks.sms}>Text NovaFiber</a>
+          </div>
+        </div>
       )}
     </section>
   );

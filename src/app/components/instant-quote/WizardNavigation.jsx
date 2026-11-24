@@ -35,7 +35,7 @@ export default function WizardNavigation({
         {isSubmitting ? (
           <>
             <LoaderCircle aria-hidden="true" className="shrink-0 animate-spin" size={18} />
-            {submissionMode === "demo" ? "Validating Demo" : "Submitting"}
+            {submissionMode === "demo" ? "Validating Demo..." : "Sending your request..."}
           </>
         ) : step === 3 ? (
           <>
