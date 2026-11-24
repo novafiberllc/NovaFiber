@@ -42,8 +42,8 @@ export default function Testimonials() {
         />
         <span aria-hidden="true">★</span>
         <span>
-          {businessInfo.googleRating} on Google ({businessInfo.googleReviewCount}{" "}
-          reviews)
+          {businessInfo.googleRating} on Google
+          {/* ({businessInfo.googleReviewCount} reviews) */}
         </span>
       </a>
     </section>
