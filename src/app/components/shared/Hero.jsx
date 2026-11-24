@@ -2,6 +2,23 @@ import Image from "next/image";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { businessInfo, contactLinks } from "@/lib/business";
+import areaHeroImage from "../../../../public/image/area_hero.jpg";
+import homeHeroImage from "../../../../public/image/hero1.jpg";
+import carpetCleaningHeroImage from "../../../../public/image/services/carpet-cleaning.jpg";
+import couchSofaCleaningHeroImage from "../../../../public/image/services/couch-sofa/hero.jpg";
+import mattressCleaningHeroImage from "../../../../public/image/services/mattress-cleaning.jpg";
+import petStainOdorRemovalHeroImage from "../../../../public/image/services/pet-stain-odor-removal.jpg";
+import upholsteryCleaningHeroImage from "../../../../public/image/services/upholstery-cleaning.jpg";
+
+const heroImages = {
+  "/image/area_hero.jpg": areaHeroImage,
+  "/image/hero1.jpg": homeHeroImage,
+  "/image/services/carpet-cleaning.jpg": carpetCleaningHeroImage,
+  "/image/services/couch-sofa/hero.jpg": couchSofaCleaningHeroImage,
+  "/image/services/mattress-cleaning.jpg": mattressCleaningHeroImage,
+  "/image/services/pet-stain-odor-removal.jpg": petStainOdorRemovalHeroImage,
+  "/image/services/upholstery-cleaning.jpg": upholsteryCleaningHeroImage,
+};
 
 const buttonStyles = {
   primary:
@@ -145,6 +162,9 @@ export default function Hero({
 
   const resolvedBackgroundImage =
     content.backgroundImage || homeHero.backgroundImage;
+  const backgroundImageSource =
+    heroImages[resolvedBackgroundImage] || resolvedBackgroundImage;
+  const hasGeneratedPlaceholder = typeof backgroundImageSource !== "string";
 
   const imagePositionClassName = backgroundPositionClassName
     ? backgroundPositionClassName === "bg-left md:bg-center"
@@ -161,13 +181,17 @@ export default function Hero({
 
   if (content.variant === "home") {
     return (
-      <section className="relative w-full overflow-hidden">
+      <section
+        className="relative w-full overflow-hidden bg-gray-900"
+        style={{ backgroundColor: "#111827" }}
+      >
         <Image
-          src={resolvedBackgroundImage}
+          src={backgroundImageSource}
           alt=""
           aria-hidden="true"
           fill={true}
           preload={true}
+          placeholder={hasGeneratedPlaceholder ? "blur" : "empty"}
           sizes="100vw"
           className={`object-cover ${imagePositionClassName}`}
           style={backgroundStyle}
@@ -218,13 +242,17 @@ export default function Hero({
   }
 
   return (
-    <section className="relative w-full overflow-hidden">
+    <section
+      className="relative w-full overflow-hidden bg-gray-900"
+      style={{ backgroundColor: "#111827" }}
+    >
       <Image
-        src={resolvedBackgroundImage}
+        src={backgroundImageSource}
         alt=""
         aria-hidden="true"
         fill={true}
         preload={true}
+        placeholder={hasGeneratedPlaceholder ? "blur" : "empty"}
         sizes="100vw"
         className={`object-cover ${imagePositionClassName}`}
         style={backgroundStyle}
