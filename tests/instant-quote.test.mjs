@@ -16,6 +16,7 @@ import {
   createQuoteSelectionState,
   normalizeInitialService,
   setQuoteItemQuantity,
+  setQuoteServiceDetail,
   toggleQuoteService,
 } from "../src/lib/quote-selection.mjs";
 import {
@@ -118,6 +119,20 @@ test("selects services without adding quote items and only prices explicit quant
     ["mattress-cleaning"],
   );
   assert.equal(calculateEstimate(state.items).pricedSubtotalCents, 12900);
+});
+
+test("removing an empty service lets the remaining configured service continue", () => {
+  let state = createQuoteSelectionState("upholstery-cleaning");
+  state = setQuoteItemQuantity(state, "upholstery-cleaning", "loveseat", 1);
+  state = toggleQuoteService(state, "mattress-cleaning");
+  state = setQuoteServiceDetail(state, "mattress-cleaning", "notes", "Extra details");
+  assert.equal(validateQuoteConfiguration(state.selectedServices, state.items).isValid, false);
+
+  state = toggleQuoteService(state, "mattress-cleaning");
+  assert.deepEqual(state.selectedServices, ["upholstery-cleaning"]);
+  assert.deepEqual(state.serviceDetails, {});
+  assert.equal(validateQuoteConfiguration(state.selectedServices, state.items).isValid, true);
+  assert.equal(calculateEstimate(state.items).minimumAdjustmentCents, 2100);
 });
 
 test("reselecting a removed service starts its quantities at zero again", () => {

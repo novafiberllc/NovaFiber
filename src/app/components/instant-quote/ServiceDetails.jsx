@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import MinimumOrderNotice from "./MinimumOrderNotice";
 import QuantitySelector from "./QuantitySelector";
 import SelectField from "./SelectField";
@@ -13,6 +14,7 @@ export default function ServiceDetails({
   onQuantityChange,
   serviceDetails,
   onDetailsChange,
+  onRemoveService,
   estimate,
   error,
 }) {
@@ -44,6 +46,17 @@ export default function ServiceDetails({
               className="rounded-2xl border border-gray-200 bg-[#F7F7F7] p-5 sm:p-6"
             >
               <legend className="px-2 text-xl font-bold">{service.name}</legend>
+              <div className="mb-2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => onRemoveService(service.id)}
+                  aria-label={`Remove ${service.name}`}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                >
+                  <Trash2 aria-hidden="true" size={16} />
+                  Remove service
+                </button>
+              </div>
               <div className="mt-2 grid gap-3 md:grid-cols-2">
                 {service.variants.map((variant) => (
                   <div key={variant.id}>

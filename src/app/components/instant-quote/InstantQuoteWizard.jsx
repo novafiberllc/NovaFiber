@@ -155,6 +155,11 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
     setQuoteState((current) => toggleQuoteService(current, serviceId));
   }
 
+  function handleRemoveService(serviceId) {
+    handleToggle(serviceId);
+    if (selectedServices.length === 1) moveTo(1);
+  }
+
   function handleQuantityChange(serviceId, variantId, quantity) {
     setStepError("");
     setQuoteState((current) =>
@@ -398,6 +403,7 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
             onQuantityChange={handleQuantityChange}
             serviceDetails={serviceDetails}
             onDetailsChange={handleDetailsChange}
+            onRemoveService={handleRemoveService}
             estimate={estimate}
             error={items.length ? stepError || quoteValidation.error : ""}
           />
