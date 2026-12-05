@@ -11,6 +11,7 @@ export default function CityCombobox({ value, onChange, onBlur, error }) {
   const inputRef = useRef(null);
   const optionRefs = useRef([]);
   const listboxId = "service-area-city-options";
+  const describedBy = error ? "city-help city-error" : "city-help";
 
   const filteredCities = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase("en-US");
@@ -20,6 +21,7 @@ export default function CityCombobox({ value, onChange, onBlur, error }) {
       city.toLocaleLowerCase("en-US").includes(normalizedQuery),
     );
   }, [query]);
+  const showSuggestions = isOpen && filteredCities.length > 0;
 
   useEffect(() => {
     optionRefs.current[activeIndex]?.scrollIntoView({ block: "nearest" });
@@ -75,15 +77,15 @@ export default function CityCombobox({ value, onChange, onBlur, error }) {
           type="text"
           role="combobox"
           aria-autocomplete="list"
-          aria-controls={listboxId}
-          aria-expanded={isOpen}
+          aria-controls={showSuggestions ? listboxId : undefined}
+          aria-expanded={showSuggestions}
           aria-activedescendant={
-            isOpen && activeIndex >= 0
+            showSuggestions && activeIndex >= 0
               ? `${listboxId}-${activeIndex}`
               : undefined
           }
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? "city-error" : undefined}
+          aria-describedby={describedBy}
           autoComplete="address-level2"
           maxLength="100"
           value={value}
@@ -113,10 +115,10 @@ export default function CityCombobox({ value, onChange, onBlur, error }) {
         <button
           type="button"
           tabIndex={-1}
-          aria-label={isOpen ? "Close city list" : "Open city list"}
+          aria-label={showSuggestions ? "Close city list" : "Open city list"}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
-            setIsOpen((current) => !current);
+            setIsOpen(!showSuggestions);
             setActiveIndex(-1);
             setQuery("");
             inputRef.current?.focus();
@@ -125,12 +127,12 @@ export default function CityCombobox({ value, onChange, onBlur, error }) {
         >
           <ChevronDown
             aria-hidden="true"
-            className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
+            className={`transition-transform ${showSuggestions ? "rotate-180" : ""}`}
             size={20}
           />
         </button>
 
-        {isOpen && filteredCities.length > 0 && (
+        {showSuggestions && (
           <ul
             id={listboxId}
             role="listbox"
@@ -167,6 +169,9 @@ export default function CityCombobox({ value, onChange, onBlur, error }) {
           </ul>
         )}
       </div>
+      <p id="city-help" className="mt-2 text-xs font-normal text-gray-600">
+        Choose a city from the list or type your city and continue.
+      </p>
       {error && (
         <p id="city-error" className="mt-2 text-sm font-medium text-red-700" role="alert">
           {error}

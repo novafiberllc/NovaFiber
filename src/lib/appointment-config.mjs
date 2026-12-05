@@ -11,7 +11,7 @@ const hourlySlots = [
   { id: "18:00-19:00", start: "18:00", end: "19:00", label: "6:00 PM – 7:00 PM" },
 ];
 
-const weekdaySlotIds = hourlySlots.map((slot) => slot.id);
+const dailySlotIds = hourlySlots.map((slot) => slot.id);
 
 const appointmentConfig = {
   timeZone: "America/Chicago",
@@ -20,13 +20,13 @@ const appointmentConfig = {
   minimumLeadTimeMinutes: 0,
   slots: hourlySlots,
   weeklySchedule: {
-    0: [],
-    1: weekdaySlotIds,
-    2: weekdaySlotIds,
-    3: weekdaySlotIds,
-    4: weekdaySlotIds,
-    5: weekdaySlotIds,
-    6: [],
+    0: dailySlotIds,
+    1: dailySlotIds,
+    2: dailySlotIds,
+    3: dailySlotIds,
+    4: dailySlotIds,
+    5: dailySlotIds,
+    6: dailySlotIds,
   },
 };
 

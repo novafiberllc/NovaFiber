@@ -50,7 +50,7 @@ export default function ContactForm({
     ? "Select a date first"
     : availableSlots.length
       ? "Select a time window"
-      : "No demo time windows available";
+      : "No time windows available";
 
   return (
     <section aria-labelledby="contact-heading">
@@ -101,7 +101,7 @@ export default function ContactForm({
         >
           {matchedCity
             ? `${matchedCity} is in NovaFiber’s general service area. Final availability still depends on scheduling and job details.`
-            : "This city is not in the confirmed list. You can still complete the demo; NovaFiber would manually verify availability."}
+            : "You can continue with this city. NovaFiber will review service availability for your location."}
           <Link href="/service-area" className="ml-1 font-bold underline underline-offset-2">
             View service area
           </Link>
@@ -123,7 +123,6 @@ export default function ContactForm({
           error={errors.contactPreference}
         >
           <option value="">No preference</option>
-          <option value="phone">Phone call</option>
           <option value="text">Text message</option>
           <option value="email">Email</option>
         </SelectField>
@@ -168,7 +167,7 @@ export default function ContactForm({
       <aside className="mt-6 rounded-xl border border-gray-200 bg-[#F7F7F7] p-4">
         <p className="font-bold">Want to share photos?</p>
         <p className="mt-1 text-sm text-gray-600">
-          Use NovaFiber’s existing secure contact route; this demo does not pretend to upload files.
+          Use NovaFiber’s existing secure contact route.
         </p>
         <div className="mt-3">
           <ResponsiveQuoteLink className="rounded border border-amber-700 px-4 py-2 font-bold text-amber-800 hover:bg-amber-50" />

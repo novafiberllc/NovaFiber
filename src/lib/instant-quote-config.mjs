@@ -61,8 +61,4 @@ const quoteServiceMap = new Map(
   quoteServices.map((service) => [service.id, service]),
 );
 
-const defaultVariantByService = Object.fromEntries(
-  quoteServices.map((service) => [service.id, service.variants[0].id]),
-);
-
-export { defaultVariantByService, quoteServiceMap, quoteServices };
+export { quoteServiceMap, quoteServices };

@@ -195,7 +195,7 @@ export default function CouchSofaCleaningPage() {
           primaryAction={{ type: "responsiveQuote" }}
           secondaryAction={{
             label: "Build Instant Estimate",
-            href: "/instant-quote?service=couch-sofa-cleaning",
+            href: "/instant-quote?service=couch-sofa-cleaning#quote-calculator",
             ariaLabel: "Build a couch and sofa cleaning estimate",
           }}
           backgroundImage="/image/services/couch-sofa/hero.jpg"

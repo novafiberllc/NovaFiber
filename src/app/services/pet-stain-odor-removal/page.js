@@ -207,7 +207,7 @@ export default function PetStainOdorRemovalPage() {
           }}
           secondaryAction={{
             label: "Build Instant Estimate",
-            href: "/instant-quote?service=pet-stain-odor-removal",
+            href: "/instant-quote?service=pet-stain-odor-removal#quote-calculator",
             ariaLabel: "Build a pet stain and odor treatment estimate",
           }}
           backgroundImage="/image/services/pet-stain-odor-removal.jpg"

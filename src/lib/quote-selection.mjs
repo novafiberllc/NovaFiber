@@ -1,7 +1,4 @@
-import {
-  defaultVariantByService,
-  quoteServiceMap,
-} from "./instant-quote-config.mjs";
+import { quoteServiceMap } from "./instant-quote-config.mjs";
 
 function normalizeInitialService(serviceId) {
   return quoteServiceMap.has(serviceId) ? serviceId : "";
@@ -10,19 +7,9 @@ function normalizeInitialService(serviceId) {
 function createQuoteSelectionState(initialService = "") {
   const serviceId = normalizeInitialService(initialService);
 
-  if (!serviceId) {
-    return { selectedServices: [], items: [], serviceDetails: {} };
-  }
-
   return {
-    selectedServices: [serviceId],
-    items: [
-      {
-        serviceId,
-        variantId: defaultVariantByService[serviceId],
-        quantity: 1,
-      },
-    ],
+    selectedServices: serviceId ? [serviceId] : [],
+    items: [],
     serviceDetails: {},
   };
 }
@@ -45,14 +32,6 @@ function toggleQuoteService(state, serviceId) {
   return {
     ...state,
     selectedServices: [...state.selectedServices, serviceId],
-    items: [
-      ...state.items,
-      {
-        serviceId,
-        variantId: defaultVariantByService[serviceId],
-        quantity: 1,
-      },
-    ],
   };
 }
 

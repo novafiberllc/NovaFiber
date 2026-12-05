@@ -70,7 +70,7 @@ The submit button and an in-flight ref prevent concurrent clicks in one browser 
 
 The preferred appointment is optional. If either the date or time window is entered, both must be valid. The client filters past dates and already-started same-day slots; the API repeats the check at submission time. Time conversion uses `America/Chicago`, including daylight-saving changes.
 
-The current Monday-Friday schedule in `src/lib/appointment-config.mjs` is a **temporary demo configuration**, not confirmed business availability. Saturday and Sunday are closed in the demo configuration so weekday/weekend behavior can be verified. Before live launch, the NovaFiber owner must confirm:
+The schedule in `src/lib/appointment-config.mjs` offers one-hour windows every day from 9:00 AM to 7:00 PM Chicago time. Customers request a preferred time and NovaFiber confirms availability. Before live launch, the NovaFiber owner must confirm the following.
 
 - operating days and appointment windows;
 - weekend availability;

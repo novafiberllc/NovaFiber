@@ -92,18 +92,24 @@ test("starts with no selected services or quote items", () => {
   assert.deepEqual(state.items, []);
 });
 
-test("selects one service, multiple services and removes a service atomically", () => {
+test("selects services without adding quote items and only prices explicit quantities", () => {
   let state = createQuoteSelectionState();
   state = toggleQuoteService(state, "couch-sofa-cleaning");
   assert.deepEqual(state.selectedServices, ["couch-sofa-cleaning"]);
-  assert.equal(state.items.length, 1);
+  assert.deepEqual(state.items, []);
 
   state = toggleQuoteService(state, "mattress-cleaning");
   assert.deepEqual(state.selectedServices, [
     "couch-sofa-cleaning",
     "mattress-cleaning",
   ]);
-  assert.equal(state.items.length, 2);
+  assert.deepEqual(state.items, []);
+  assert.equal(validateQuoteConfiguration(state.selectedServices, state.items).isValid, false);
+
+  state = setQuoteItemQuantity(state, "couch-sofa-cleaning", "3-seats", 1);
+  state = setQuoteItemQuantity(state, "mattress-cleaning", "queen", 1);
+  assert.equal(validateQuoteConfiguration(state.selectedServices, state.items).isValid, true);
+  assert.equal(calculateEstimate(state.items).pricedSubtotalCents, 25800);
 
   state = toggleQuoteService(state, "couch-sofa-cleaning");
   assert.deepEqual(state.selectedServices, ["mattress-cleaning"]);
@@ -111,22 +117,18 @@ test("selects one service, multiple services and removes a service atomically", 
     state.items.map((item) => item.serviceId),
     ["mattress-cleaning"],
   );
-  assert.equal(calculateEstimate(state.items).pricedSubtotalCents, 13900);
+  assert.equal(calculateEstimate(state.items).pricedSubtotalCents, 12900);
 });
 
-test("reselecting a removed service initializes one non-duplicate item", () => {
+test("reselecting a removed service starts its quantities at zero again", () => {
   let state = createQuoteSelectionState();
   state = toggleQuoteService(state, "couch-sofa-cleaning");
+  state = setQuoteItemQuantity(state, "couch-sofa-cleaning", "2-seats", 2);
   state = toggleQuoteService(state, "couch-sofa-cleaning");
   state = toggleQuoteService(state, "couch-sofa-cleaning");
 
-  assert.equal(state.items.length, 1);
-  assert.deepEqual(state.items[0], {
-    serviceId: "couch-sofa-cleaning",
-    variantId: "2-seats",
-    quantity: 1,
-  });
-  assert.doesNotThrow(() => calculateEstimate(state.items));
+  assert.deepEqual(state.selectedServices, ["couch-sofa-cleaning"]);
+  assert.deepEqual(state.items, []);
 });
 
 test("normalizes valid and unknown service URL parameters", () => {
@@ -135,10 +137,9 @@ test("normalizes valid and unknown service URL parameters", () => {
     "mattress-cleaning",
   );
   assert.equal(normalizeInitialService("not-a-service"), "");
-  assert.deepEqual(
-    createQuoteSelectionState("mattress-cleaning").selectedServices,
-    ["mattress-cleaning"],
-  );
+  const preselectedQuote = createQuoteSelectionState("mattress-cleaning");
+  assert.deepEqual(preselectedQuote.selectedServices, ["mattress-cleaning"]);
+  assert.deepEqual(preselectedQuote.items, []);
   assert.deepEqual(
     createQuoteSelectionState("not-a-service").selectedServices,
     [],
@@ -147,6 +148,7 @@ test("normalizes valid and unknown service URL parameters", () => {
 
 test("keeps different variants unique and updates quantity without duplicates", () => {
   let state = createQuoteSelectionState("couch-sofa-cleaning");
+  state = setQuoteItemQuantity(state, "couch-sofa-cleaning", "4-seats", 1);
   state = setQuoteItemQuantity(
     state,
     "couch-sofa-cleaning",
@@ -256,6 +258,25 @@ test("validates common US phone formatting and ZIP+4", () => {
   assert.equal(result.isValid, true);
 });
 
+test("accepts a manually entered unlisted city and keeps it in the quote review", () => {
+  const payload = createLiveQuotePayload();
+  const { contact, isValid } = validateContact({
+    ...payload.contact,
+    city: "  Prestbury  ",
+    preferredAppointmentDate: "",
+    preferredTimeSlot: "",
+  });
+
+  assert.equal(serviceAreaCities.includes("Prestbury"), false);
+  assert.equal(isValid, true);
+  assert.equal(contact.city, "Prestbury");
+
+  const review = buildQuoteReviewData(payload.estimate, payload.serviceDetails, contact);
+  const contactRows = Object.fromEntries(review.contactRows);
+  assert.equal(contactRows.City, "Prestbury");
+  assert.equal(contactRows["Service Area Verification"], "Manual service-area review required.");
+});
+
 test("reports invalid contact fields", () => {
   const result = validateContact({
     fullName: "A",
@@ -298,7 +319,19 @@ test("returns weekday slots and excludes started same-day windows", () => {
   assert.equal(slots[0].id, "10:00-11:00");
   assert.equal(slots.at(-1).id, "18:00-19:00");
   assert.equal(slots.some((slot) => slot.id === "09:00-10:00"), false);
-  assert.deepEqual(getAvailableAppointmentSlots("2026-01-17", now), []);
+});
+
+test("offers and validates appointment windows on Saturday and Sunday", () => {
+  const now = new Date("2026-01-12T15:30:00.000Z");
+  const weekdaySlotIds = getAvailableAppointmentSlots("2026-01-16", now).map(
+    (slot) => slot.id,
+  );
+
+  for (const date of ["2026-01-17", "2026-01-18"]) {
+    const slots = getAvailableAppointmentSlots(date, now);
+    assert.deepEqual(slots.map((slot) => slot.id), weekdaySlotIds);
+    assert.equal(validateAppointmentRequest(date, "09:00-10:00", now).isValid, true);
+  }
 });
 
 test("appointment conversion respects America/Chicago DST", () => {

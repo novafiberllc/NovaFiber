@@ -208,7 +208,7 @@ export default function UpholsteryCleaningPage() {
           }}
           secondaryAction={{
             label: "Build Instant Estimate",
-            href: "/instant-quote?service=upholstery-cleaning",
+            href: "/instant-quote?service=upholstery-cleaning#quote-calculator",
             ariaLabel: "Build an upholstery cleaning estimate",
           }}
           backgroundImage="/image/services/upholstery-cleaning.jpg"

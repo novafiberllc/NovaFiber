@@ -208,7 +208,7 @@ export default function CarpetCleaningPage() {
           }}
           secondaryAction={{
             label: "Build Instant Estimate",
-            href: "/instant-quote?service=carpet-cleaning",
+            href: "/instant-quote?service=carpet-cleaning#quote-calculator",
             ariaLabel: "Build a carpet cleaning estimate",
           }}
           backgroundImage="/image/services/carpet-cleaning.jpg"

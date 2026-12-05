@@ -208,7 +208,7 @@ export default function MattressCleaningPage() {
           }}
           secondaryAction={{
             label: "Build Instant Estimate",
-            href: "/instant-quote?service=mattress-cleaning",
+            href: "/instant-quote?service=mattress-cleaning#quote-calculator",
             ariaLabel: "Build a mattress cleaning estimate",
           }}
           backgroundImage="/image/services/mattress-cleaning.jpg"

@@ -114,7 +114,7 @@ export default function Services() {
           </p>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
             <Link
-              href="/instant-quote"
+              href="/instant-quote#quote-calculator"
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded bg-amber-700 px-4 py-2 font-bold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700"
             >
               <Calculator aria-hidden="true" size={19} />

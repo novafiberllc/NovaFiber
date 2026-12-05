@@ -31,8 +31,9 @@ export default async function InstantQuotePage({ searchParams }) {
       <Hero />
 
       <section
+        id="quote-calculator"
         aria-labelledby="instant-quote-heading"
-        className="w-full max-w-360 bg-white px-5 py-10 sm:px-10 md:px-20 desktop:py-20"
+        className="w-full max-w-360 scroll-mt-6 bg-white px-5 py-10 sm:px-10 md:px-20 desktop:py-20"
       >
         <div className="mx-auto w-full">
           <div className="mb-8 max-w-3xl">
