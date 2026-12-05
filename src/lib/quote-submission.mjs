@@ -2,6 +2,7 @@ import {
   formatAppointmentDate,
   getTimeSlotLabel,
 } from "./appointment-scheduling.mjs";
+import { MINIMUM_ORDER_CENTS } from "./instant-quote-config.mjs";
 import { formatUsd } from "./instant-quote.mjs";
 import { businessInfo } from "./business.js";
 
@@ -101,7 +102,7 @@ function formatSubmittedAt(value) {
 
 function getPricingSummary(estimate) {
   if (!estimate.hasPricedItems) return "Price Review Required";
-  return `From ${formatUsd(estimate.pricedSubtotalCents)}`;
+  return `From ${formatUsd(estimate.estimatedStartingTotalCents)}`;
 }
 
 function buildSubject(quotePayload) {
@@ -221,6 +222,17 @@ function buildQuoteMessage(quotePayload) {
     `Estimated Starting Subtotal: ${
       estimate.hasPricedItems ? formatUsd(estimate.pricedSubtotalCents) : "Not available"
     }`,
+    `Minimum Order: ${formatUsd(MINIMUM_ORDER_CENTS)}`,
+  );
+
+  if (estimate.minimumAdjustmentCents > 0) {
+    lines.push(
+      `${estimate.hasReviewItems ? "Provisional Minimum Order Adjustment" : "Minimum Order Adjustment"}: +${formatUsd(estimate.minimumAdjustmentCents)}`,
+    );
+  }
+
+  lines.push(
+    `Estimated Starting Total: From ${formatUsd(estimate.estimatedStartingTotalCents)}`,
     "Currency: USD",
     `Items Requiring Manual Pricing: ${
       manualPricingItems.length ? manualPricingItems.join("; ") : "None"
@@ -231,6 +243,9 @@ function buildQuoteMessage(quotePayload) {
     lines.push(
       "Additional treatment pricing is not included and will be confirmed after review.",
     );
+  }
+  if (estimate.hasReviewItems && (estimate.minimumAdjustmentCents > 0 || !estimate.hasPricedItems)) {
+    lines.push("Any minimum order adjustment will be calculated once all service prices are confirmed.");
   }
   lines.push(
     "Final pricing may vary depending on condition and service requirements.",
@@ -278,6 +293,8 @@ function buildFormspreeFields(quotePayload) {
     estimated_starting_subtotal: estimate.hasPricedItems
       ? formatUsd(estimate.pricedSubtotalCents)
       : "Not available",
+    minimum_order: formatUsd(MINIMUM_ORDER_CENTS),
+    estimated_starting_total: formatUsd(estimate.estimatedStartingTotalCents),
     currency: "USD",
     pricing_status: estimate.hasReviewItems
       ? "Includes items requiring price review"
@@ -294,6 +311,10 @@ function buildFormspreeFields(quotePayload) {
 
   if (contact.email) fields.email = contact.email;
   if (contact.notes) fields.additional_notes = contact.notes;
+  if (estimate.minimumAdjustmentCents > 0) {
+    fields.minimum_order_adjustment = formatUsd(estimate.minimumAdjustmentCents);
+    if (estimate.hasReviewItems) fields.minimum_order_adjustment_status = "Provisional";
+  }
 
   estimate.lineItems.forEach((item, index) => {
     const prefix = `service_${index + 1}`;

@@ -1,4 +1,5 @@
 import { AlertCircle, CheckCircle2, Pencil } from "lucide-react";
+import { MINIMUM_ORDER_CENTS } from "@/lib/instant-quote-config.mjs";
 import { formatUsd } from "@/lib/instant-quote.mjs";
 
 export default function EstimateSummary({
@@ -63,17 +64,29 @@ export default function EstimateSummary({
         </ul>}
 
         <div className="border-t border-gray-200 bg-[#F7F7F7] px-5 py-5">
+          {estimate.minimumAdjustmentCents > 0 && (
+            <dl className="mb-4 space-y-2 border-b border-gray-200 pb-4 text-sm text-gray-700">
+              <div className="flex flex-wrap justify-between gap-x-4">
+                <dt>Priced services subtotal</dt>
+                <dd>{formatUsd(estimate.pricedSubtotalCents)}</dd>
+              </div>
+              <div className="flex flex-wrap justify-between gap-x-4">
+                <dt>
+                  {estimate.hasReviewItems ? "Provisional minimum order adjustment" : "Minimum order adjustment"}
+                </dt>
+                <dd>+{formatUsd(estimate.minimumAdjustmentCents)}</dd>
+              </div>
+            </dl>
+          )}
           {estimate.hasPricedItems ? (
             <div className="flex items-start gap-3">
               <CheckCircle2 aria-hidden="true" className="mt-0.5 shrink-0 text-amber-700" />
               <div>
                 <p className="text-sm font-bold uppercase tracking-wide text-gray-600">
-                  {estimate.hasReviewItems
-                    ? "Priced services subtotal"
-                    : "Estimated starting total"}
+                  Estimated starting total
                 </p>
                 <p className="mt-1 text-3xl font-bold text-gray-900">
-                  From {formatUsd(estimate.pricedSubtotalCents)}
+                  From {formatUsd(estimate.estimatedStartingTotalCents)}
                 </p>
               </div>
             </div>
@@ -81,7 +94,7 @@ export default function EstimateSummary({
             <div className="flex items-start gap-3">
               <AlertCircle aria-hidden="true" className="mt-0.5 shrink-0 text-amber-700" />
               <p className="font-bold text-gray-900">
-                Pricing will be confirmed after review.
+                Minimum order {formatUsd(MINIMUM_ORDER_CENTS)}. Pricing will be confirmed after review.
               </p>
             </div>
           )}
@@ -89,6 +102,8 @@ export default function EstimateSummary({
           {estimate.hasReviewItems && estimate.hasPricedItems && (
             <p className="mt-3 text-sm leading-relaxed text-gray-700">
               Additional treatment pricing is not included and will be confirmed after review.
+              {estimate.minimumAdjustmentCents > 0 &&
+                " The minimum order adjustment will be recalculated once all service prices are confirmed."}
             </p>
           )}
         </div>

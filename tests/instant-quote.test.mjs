@@ -199,6 +199,19 @@ test("calculates multiple carpet rooms with integer cents", () => {
     { serviceId: "carpet-cleaning", variantId: "room", quantity: 2 },
   ]);
   assert.equal(estimate.pricedSubtotalCents, 10000);
+  assert.equal(estimate.minimumAdjustmentCents, 2000);
+  assert.equal(estimate.estimatedStartingTotalCents, 12000);
+});
+
+test("applies no minimum adjustment when the subtotal meets or exceeds $120", () => {
+  for (const quantity of [4, 5]) {
+    const estimate = calculateEstimate([
+      { serviceId: "carpet-cleaning", variantId: "room", quantity: 2 },
+      { serviceId: "upholstery-cleaning", variantId: "chair-barstool", quantity },
+    ]);
+    assert.equal(estimate.minimumAdjustmentCents, 0);
+    assert.equal(estimate.estimatedStartingTotalCents, 10000 + quantity * 500);
+  }
 });
 
 test("calculates loveseat plus chair", () => {
@@ -214,6 +227,8 @@ test("keeps review-only service out of the priced subtotal", () => {
     { serviceId: "pet-stain-odor-removal", variantId: "treatment", quantity: 1 },
   ]);
   assert.equal(estimate.pricedSubtotalCents, 0);
+  assert.equal(estimate.minimumAdjustmentCents, null);
+  assert.equal(estimate.estimatedStartingTotalCents, 12000);
   assert.equal(estimate.hasPricedItems, false);
   assert.equal(estimate.hasReviewItems, true);
   assert.equal(estimate.lineItems[0].lineTotalCents, null);
@@ -225,6 +240,8 @@ test("marks a mixed estimate as partial", () => {
     { serviceId: "pet-stain-odor-removal", variantId: "treatment", quantity: 1 },
   ]);
   assert.equal(estimate.pricedSubtotalCents, 10900);
+  assert.equal(estimate.minimumAdjustmentCents, 1100);
+  assert.equal(estimate.estimatedStartingTotalCents, 12000);
   assert.equal(estimate.hasReviewItems, true);
 });
 
@@ -486,6 +503,8 @@ test("builds complete Formspree fields from server-calculated quote data", () =>
   assert.equal(fields.service_3_surface_type, "Carpet");
   assert.equal(fields.service_3_main_concern, "Odors");
   assert.equal(fields.estimated_starting_subtotal, "$187");
+  assert.equal(fields.estimated_starting_total, "$187");
+  assert.equal(fields.minimum_order_adjustment, undefined);
   assert.match(fields.message, /NEW NOVAFIBER INSTANT QUOTE REQUEST/);
   assert.match(fields.message, /Couch & Sofa Cleaning/);
   assert.match(fields.message, /Unit Starting Price: \$39/);
@@ -493,6 +512,29 @@ test("builds complete Formspree fields from server-calculated quote data", () =>
   assert.match(fields.message, /Additional treatment pricing is not included/);
   assert.match(fields.message, /utm_campaign: winter-cleaning/);
   assert.match(fields.subject, /From \$187/);
+});
+
+test("includes the minimum adjustment and adjusted total in the owner notification", () => {
+  const payload = createLiveQuotePayload();
+  const sofa = { serviceId: "couch-sofa-cleaning", variantId: "2-seats", quantity: 1 };
+  const treatment = { serviceId: "pet-stain-odor-removal", variantId: "treatment", quantity: 1 };
+  const priced = buildFormspreeFields({ ...payload, estimate: calculateEstimate([sofa]) });
+  assert.equal(priced.estimated_starting_subtotal, "$109");
+  assert.equal(priced.minimum_order, "$120");
+  assert.equal(priced.minimum_order_adjustment, "$11");
+  assert.equal(priced.estimated_starting_total, "$120");
+  assert.match(priced.subject, /From \$120/);
+  assert.ok(priced.message.includes("Minimum Order Adjustment: +$11"));
+  assert.ok(priced.message.includes("Estimated Starting Total: From $120"));
+
+  const mixed = buildFormspreeFields({ ...payload, estimate: calculateEstimate([sofa, treatment]) });
+  assert.equal(mixed.minimum_order_adjustment_status, "Provisional");
+  assert.ok(mixed.message.includes("once all service prices are confirmed"));
+
+  const manual = buildFormspreeFields({ ...payload, estimate: calculateEstimate([treatment]) });
+  assert.equal(manual.minimum_order_adjustment, undefined);
+  assert.equal(manual.estimated_starting_total, "$120");
+  assert.match(manual.subject, /Price Review Required/);
 });
 
 test("omits an optional customer email and sanitizes the email subject", () => {

@@ -1,4 +1,4 @@
-import { quoteServiceMap } from "./instant-quote-config.mjs";
+import { MINIMUM_ORDER_CENTS, quoteServiceMap } from "./instant-quote-config.mjs";
 import { validateAppointmentRequest } from "./appointment-scheduling.mjs";
 
 const MAX_LINE_ITEMS = 25;
@@ -75,11 +75,16 @@ function calculateEstimate(rawItems) {
     0,
   );
   const reviewItems = lineItems.filter((item) => item.requiresReview);
+  const hasPricedItems = lineItems.some((item) => !item.requiresReview);
 
   return {
     lineItems,
     pricedSubtotalCents,
-    hasPricedItems: lineItems.some((item) => !item.requiresReview),
+    minimumAdjustmentCents: hasPricedItems
+      ? Math.max(0, MINIMUM_ORDER_CENTS - pricedSubtotalCents)
+      : null,
+    estimatedStartingTotalCents: Math.max(MINIMUM_ORDER_CENTS, pricedSubtotalCents),
+    hasPricedItems,
     hasReviewItems: reviewItems.length > 0,
     reviewItems,
   };

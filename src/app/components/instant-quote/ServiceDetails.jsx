@@ -1,3 +1,4 @@
+import MinimumOrderNotice from "./MinimumOrderNotice";
 import QuantitySelector from "./QuantitySelector";
 import SelectField from "./SelectField";
 import { formatUsd } from "@/lib/instant-quote.mjs";
@@ -12,6 +13,7 @@ export default function ServiceDetails({
   onQuantityChange,
   serviceDetails,
   onDetailsChange,
+  estimate,
   error,
 }) {
   const getQuantity = (serviceId, variantId) =>
@@ -108,6 +110,7 @@ export default function ServiceDetails({
           );
         })}
       </div>
+      <MinimumOrderNotice estimate={estimate} />
       {error && <p className="mt-4 font-medium text-red-700" role="alert">{error}</p>}
     </section>
   );

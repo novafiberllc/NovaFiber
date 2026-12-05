@@ -15,6 +15,8 @@
 
 All money is stored as integer USD cents. Each priced line is `unitPriceCents × quantity`; the estimate adds only priced lines. A `null` unit price means manual review and is never displayed as `$0`.
 
+The estimate shows the priced services subtotal, any adjustment needed to reach the $120 order minimum, and the resulting starting total. When some prices require review, the adjustment is provisional. For requests with only unpriced services, the minimum is shown and the adjustment is determined after review.
+
 Edit prices or add a service in `src/lib/instant-quote-config.mjs`. Use stable IDs, add its variants, then add any service-specific controls to `ServiceDetails.jsx`. The homepage and service-page price displays read from this same configuration.
 
 ## Service area
@@ -47,7 +49,7 @@ The named fields include:
 - request ID, server submission time in `America/Chicago`, LIVE mode, source, page URL and service-area status;
 - customer name, phone, optional email, city, ZIP, preferred contact method, requested date/time and optional notes;
 - every service line as separate indexed fields with variant, quantity, unit starting price, line starting price and service-specific details;
-- subtotal, USD currency, manual-pricing items and pricing disclaimer;
+- priced subtotal, minimum order, any estimated minimum adjustment, starting total, USD currency, manual-pricing items and pricing disclaimer;
 - stored UTM source, medium, campaign, content and term when present;
 - `subject`, using `NovaFiber Instant Quote — From $… — Name` or `Price Review Required` when nothing has a starting price;
 - `message`, with request, customer, appointment, itemized services, price summary, notes, service-area and marketing sections.

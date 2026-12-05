@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import ContactForm from "./ContactForm";
 import DemoConfirmation from "./DemoConfirmation";
 import EstimateSummary from "./EstimateSummary";
+import MinimumOrderNotice from "./MinimumOrderNotice";
 import QuoteProgress from "./QuoteProgress";
 import QuoteReview from "./QuoteReview";
 import ServiceDetails from "./ServiceDetails";
@@ -75,13 +76,13 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
   );
 
   const estimate = useMemo(() => {
-    if (!quoteValidation.isValid) return null;
+    if (!items.length) return null;
     try {
       return calculateEstimate(items);
     } catch {
       return null;
     }
-  }, [items, quoteValidation.isValid]);
+  }, [items]);
 
   const contactValidation = useMemo(() => validateContact(contact), [contact]);
   const availableSlots = useMemo(
@@ -302,7 +303,7 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
         leadTrackedRef.current = true;
         trackEvent("generate_lead", {
           currency: "USD",
-          value: payload.estimate.pricedSubtotalCents / 100,
+          value: payload.estimate.estimatedStartingTotalCents / 100,
           selected_item_count: payload.estimate.lineItems.length,
           has_manual_quote: payload.estimate.hasReviewItems,
         });
@@ -397,7 +398,8 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
             onQuantityChange={handleQuantityChange}
             serviceDetails={serviceDetails}
             onDetailsChange={handleDetailsChange}
-            error={stepError || (!quoteValidation.isValid ? quoteValidation.error : "")}
+            estimate={estimate}
+            error={items.length ? stepError || quoteValidation.error : ""}
           />
         )}
         {step === 3 && estimate && (
@@ -418,6 +420,7 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
               appointmentNotice={appointmentNotice}
               submissionMode={submissionMode}
             />
+            {estimate && <MinimumOrderNotice estimate={estimate} />}
             {!contactValidation.isValid && (
               <p className="mt-4 text-sm font-medium text-red-700" role="status">
                 Complete all required fields and any started appointment request to enable Continue.

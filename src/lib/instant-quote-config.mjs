@@ -1,3 +1,5 @@
+const MINIMUM_ORDER_CENTS = 12_000;
+
 const quoteServices = [
   {
     id: "couch-sofa-cleaning",
@@ -61,4 +63,4 @@ const quoteServiceMap = new Map(
   quoteServices.map((service) => [service.id, service]),
 );
 
-export { quoteServiceMap, quoteServices };
+export { MINIMUM_ORDER_CENTS, quoteServiceMap, quoteServices };
