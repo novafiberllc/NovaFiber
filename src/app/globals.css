@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../../.env*";
+@source not "../../env.example";
 @source "./components/instant-quote";
 @source "./instant-quote";
 

@@ -1,78 +1,92 @@
 import Link from "next/link";
-import { Calculator } from "lucide-react";
+import { Calculator, ChevronDown } from "lucide-react";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { contactLinks } from "@/lib/business";
-import { quoteServiceMap } from "@/lib/instant-quote-config.mjs";
 import { formatUsd } from "@/lib/instant-quote.mjs";
+import { homepagePricingGroups } from "./pricing-data";
 
-const priceNotes = {
-  "couch-sofa-cleaning": "Send us photos for a more accurate quote.",
-  "mattress-cleaning": "Starting prices may vary depending on mattress condition, stains and additional treatment required.",
-  "upholstery-cleaning": "Pricing may vary depending on size, material and condition.",
-};
-const pricingGroups = [
-  "couch-sofa-cleaning",
-  "mattress-cleaning",
-  "upholstery-cleaning",
-].map((serviceId) => {
-  const service = quoteServiceMap.get(serviceId);
-  return {
-    title: serviceId === "upholstery-cleaning" ? "Other Upholstery" : service.name,
-    items: service.variants.map((variant) => ({
-      name: variant.name,
-      price: formatUsd(variant.unitPriceCents),
-    })),
-    note: priceNotes[serviceId],
-  };
-});
-const carpetRoomPrice = quoteServiceMap.get("carpet-cleaning").variants[0].unitPriceCents;
+function Price({ item }) {
+  if (item.priceCents === null) {
+    return <span className="text-sm">Price upon review</span>;
+  }
+
+  return (
+    <>
+      <span className="text-xs font-normal text-gray-500">from </span>
+      {formatUsd(item.priceCents)}
+      {item.suffix && (
+        <span className="ml-1 text-xs font-normal text-gray-500">
+          {item.suffix}
+        </span>
+      )}
+    </>
+  );
+}
+
+function PriceContent({ group }) {
+  return (
+    <>
+      <div className="mt-4 grid gap-y-4 md:mt-5">
+        {group.sections.map((section, sectionIndex) => (
+          <section key={section.title || sectionIndex}>
+            {section.title && (
+              <h4 className="text-xs font-bold uppercase tracking-wider text-amber-700">
+                {section.title}
+              </h4>
+            )}
+            <dl className={section.title ? "mt-1" : ""}>
+              {section.items.map((item) => (
+                <div
+                  key={item.name}
+                  className="flex items-baseline justify-between gap-3 border-b border-gray-200 py-2 last:border-0"
+                >
+                  <dt className="min-w-0 text-sm leading-snug text-gray-700">
+                    {item.name}
+                  </dt>
+                  <dd className="shrink-0 text-right text-sm font-bold text-gray-900">
+                    <Price item={item} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+      </div>
+
+      <p className="mt-auto pt-4 text-sm leading-relaxed text-gray-500">
+        {group.note}
+      </p>
+    </>
+  );
+}
 
 function PriceCard({ group }) {
   return (
-    <article className="flex h-full flex-col rounded-4xl bg-white px-6 py-7 shadow-sm sm:px-8">
+    <article className="flex h-full flex-col rounded-4xl bg-white px-6 py-6 shadow-sm desktop:px-8">
       <h3 className="text-2xl font-bold">{group.title}</h3>
-
-      <dl className="mt-5">
-        {group.items.map((item) => (
-          <div
-            key={item.name}
-            className="flex items-baseline justify-between gap-4 border-b border-gray-200 py-3 first:pt-0"
-          >
-            <dt className="min-w-0 text-gray-700">{item.name}</dt>
-            <dd className="shrink-0 font-bold text-gray-900">
-              <span className="text-sm font-normal text-gray-500">
-                {"from "}
-              </span>
-              {item.price}
-            </dd>
-          </div>
-        ))}
-      </dl>
-
-      <p className="mt-auto pt-5 text-sm leading-relaxed text-gray-500">
-        {group.note}
-      </p>
+      <PriceContent group={group} />
     </article>
   );
 }
 
-function CarpetPriceCard() {
+function MobilePriceCard({ group, initiallyOpen }) {
   return (
-    <article className="flex h-full flex-col rounded-4xl bg-white px-6 py-7 shadow-sm sm:px-8">
-      <h3 className="text-2xl font-bold">Carpet Cleaning</h3>
-
-      <p className="mt-7 text-gray-500">
-        <span className="text-lg">{"from "}</span>
-        <span className="text-4xl font-bold text-gray-900">{formatUsd(carpetRoomPrice)}</span>
-        <span className="text-lg text-gray-700">{" per room"}</span>
-      </p>
-
-      <p className="mt-6 leading-relaxed text-gray-600">
-        Pricing depends on room size and soil level. Additional stain or odor
-        treatment may affect the final price.
-      </p>
-    </article>
+    <details
+      name="pricing-group"
+      open={initiallyOpen}
+      className="group rounded-3xl bg-white px-5 py-4 shadow-sm sm:px-6"
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700">
+        <h3 className="text-xl font-bold">{group.title}</h3>
+        <ChevronDown
+          aria-hidden="true"
+          className="shrink-0 text-amber-700 transition-transform group-open:rotate-180"
+          size={22}
+        />
+      </summary>
+      <PriceContent group={group} />
+    </details>
   );
 }
 
@@ -98,11 +112,20 @@ export default function Pricing() {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-2">
-          {pricingGroups.map((group) => (
+        <div className="mt-10 space-y-3 md:hidden">
+          {homepagePricingGroups.map((group, index) => (
+            <MobilePriceCard
+              key={group.id}
+              group={group}
+              initiallyOpen={index === 0}
+            />
+          ))}
+        </div>
+
+        <div className="mt-10 hidden grid-cols-2 gap-7 md:grid">
+          {homepagePricingGroups.map((group) => (
             <PriceCard key={group.title} group={group} />
           ))}
-          <CarpetPriceCard />
         </div>
 
         <aside
