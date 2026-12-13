@@ -1,12 +1,12 @@
 import Link from "next/link";
 import ServiceFAQ from "@/app/components/service-page/ServiceFAQ";
 import ServiceImage from "@/app/components/service-page/ServiceImage";
+import ServicePriceList from "@/app/components/service-page/ServicePriceList";
+import { homepagePricingGroups } from "@/app/components/main-page/pricing-data";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import Hero from "@/app/components/shared/Hero";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { businessInfo, contactLinks } from "@/lib/business";
-import { quoteServiceMap } from "@/lib/instant-quote-config.mjs";
-import { formatUsd } from "@/lib/instant-quote.mjs";
 import { serviceAreas } from "@/lib/service-area";
 import { upholsteryFaqs } from "@/lib/upholstery-cleaning";
 
@@ -167,9 +167,9 @@ const processSteps = [
   },
 ];
 
-const prices = quoteServiceMap
-  .get("upholstery-cleaning")
-  .variants.map((variant) => [variant.name, formatUsd(variant.unitPriceCents)]);
+const pricingGroup = homepagePricingGroups.find(
+  (group) => group.id === "upholstery-cleaning",
+);
 
 const priceFactors = [
   "Type and size of the item",
@@ -342,32 +342,17 @@ export default function UpholsteryCleaningPage() {
             STARTING PRICES
           </p>
 
-          <div className="grid gap-7 md:grid-cols-2 md:gap-0">
-            <div className="md:pr-8">
+          <div>
+            <div>
               <h2 className="text-3xl font-bold sm:text-4xl">
                 Upholstery Cleaning Prices
               </h2>
-              <dl className="mt-7">
-                {prices.map(([name, price]) => (
-                  <div
-                    key={name}
-                    className="flex items-baseline justify-between gap-4 border-b border-gray-200 py-3 first:pt-0 last:border-0"
-                  >
-                    <dt className="min-w-0 text-gray-700">{name}</dt>
-                    <dd className="shrink-0 font-bold text-gray-900">
-                      <span className="text-sm font-normal text-gray-500">
-                        {"from "}
-                      </span>
-                      {price}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <ServicePriceList group={pricingGroup} />
             </div>
 
-            <div className="border-t border-gray-200 pt-7 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+            <div className="mt-7 border-t border-gray-200 pt-7">
               <h2 className="text-3xl font-bold">What Affects the Price?</h2>
-              <ul className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-1 desktop:grid-cols-2">
+              <ul className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {priceFactors.map((factor) => (
                   <li key={factor} className="flex gap-3 text-gray-700">
                     <span aria-hidden="true" className="text-amber-700">

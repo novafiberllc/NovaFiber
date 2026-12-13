@@ -1,9 +1,9 @@
-import { quoteServiceMap } from "./instant-quote-config.mjs";
+import { homepagePricingGroups } from "../app/components/main-page/pricing-data.js";
 import { formatUsd } from "./instant-quote.mjs";
 
-const carpetRoomPrice = quoteServiceMap
-  .get("carpet-cleaning")
-  .variants.find((variant) => variant.id === "room").unitPriceCents;
+const carpetRoomPrice = homepagePricingGroups
+  .find((group) => group.id === "carpet-cleaning")
+  .sections[0].items.find((item) => item.name === "Room").priceCents;
 
 const carpetFaqs = [
   {

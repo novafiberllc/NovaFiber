@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/instant-quote.test.mjs tests/tailwind-sources.test.mjs"
+    "test": "node --test tests/instant-quote.test.mjs tests/pricing-sync.test.mjs tests/tailwind-sources.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.8.0",

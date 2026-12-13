@@ -1,12 +1,13 @@
 import Link from "next/link";
 import ServiceFAQ from "@/app/components/service-page/ServiceFAQ";
 import ServiceImage from "@/app/components/service-page/ServiceImage";
+import ServicePriceList from "@/app/components/service-page/ServicePriceList";
+import { homepagePricingGroups } from "@/app/components/main-page/pricing-data";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import Hero from "@/app/components/shared/Hero";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { businessInfo, contactLinks } from "@/lib/business";
 import { carpetFaqs } from "@/lib/carpet-cleaning";
-import { quoteServiceMap } from "@/lib/instant-quote-config.mjs";
 import { formatUsd } from "@/lib/instant-quote.mjs";
 import { serviceAreas } from "@/lib/service-area";
 
@@ -182,9 +183,12 @@ const primaryButton =
 const secondaryButton =
   "inline-flex min-h-11 items-center justify-center rounded border border-amber-700 px-4 py-3 text-center font-bold text-amber-700 hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700";
 const whiteSectionCardStyle = "border border-gray-200 bg-[#F7F7F7] shadow-sm";
-const carpetRoomPrice = quoteServiceMap
-  .get("carpet-cleaning")
-  .variants.find((variant) => variant.id === "room").unitPriceCents;
+const pricingGroup = homepagePricingGroups.find(
+  (group) => group.id === "carpet-cleaning",
+);
+const carpetRoomPrice = pricingGroup.sections[0].items.find(
+  (item) => item.name === "Room",
+).priceCents;
 
 export default function CarpetCleaningPage() {
   return (
@@ -348,11 +352,7 @@ export default function CarpetCleaningPage() {
               <h2 className="text-3xl font-bold sm:text-4xl">
                 Carpet Cleaning Starting Price
               </h2>
-              <p className="mt-7 text-gray-500">
-                <span className="text-lg">{"from "}</span>
-                <span className="text-4xl font-bold text-gray-900">{formatUsd(carpetRoomPrice)}</span>
-                <span className="text-lg text-gray-700">{" per room"}</span>
-              </p>
+              <ServicePriceList group={pricingGroup} />
               <p className="mt-6 leading-relaxed text-gray-600">
                 {formatUsd(carpetRoomPrice)} per room is a starting price. The final price depends on
                 room size and soil level, and stains, odors or additional
