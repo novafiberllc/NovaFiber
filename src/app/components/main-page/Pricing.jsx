@@ -4,7 +4,10 @@ import ActionIcon from "@/app/components/shared/ActionIcon";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { contactLinks } from "@/lib/business";
 import { formatUsd } from "@/lib/instant-quote.mjs";
-import { homepagePricingGroups } from "./pricing-data";
+import {
+  homepagePricingGroups,
+  petTreatmentPriceFactors,
+} from "./pricing-data";
 
 function Price({ item }) {
   if (item.priceCents === null) {
@@ -90,6 +93,74 @@ function MobilePriceCard({ group, initiallyOpen }) {
   );
 }
 
+function PetTreatmentContent() {
+  return (
+    <>
+      <div className="mt-5 grid gap-7">
+        <div>
+          <p className="text-xl font-bold text-gray-900">
+            Pricing is provided after reviewing the affected surface, condition
+            and treatment needs.
+          </p>
+          <p className="mt-5 leading-relaxed text-gray-600">
+            Send us photos and details about the item or carpeted area, stain
+            and odor so we can provide a more accurate quote.
+          </p>
+        </div>
+
+        <div className="border-t border-gray-200 pt-7">
+          <h4 className="text-2xl font-bold">What Affects the Price?</h4>
+          <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {petTreatmentPriceFactors.map((factor) => (
+              <li key={factor} className="flex gap-3 text-gray-700">
+                <span aria-hidden="true" className="text-amber-700">
+                  &bull;
+                </span>
+                <span>{factor}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="mt-6 border-t border-gray-200 pt-5">
+        <p className="text-sm leading-relaxed text-gray-600">
+          Include clear photos of the full affected surface and close-ups of
+          visible stains or problem areas.
+        </p>
+      </div>
+    </>
+  );
+}
+
+function PetTreatmentCard() {
+  return (
+    <article className="rounded-4xl bg-white px-6 py-6 shadow-sm md:col-span-2 desktop:px-8">
+      <h3 className="text-2xl font-bold">Pet Stain &amp; Odor Removal</h3>
+      <PetTreatmentContent />
+    </article>
+  );
+}
+
+function MobilePetTreatmentCard() {
+  return (
+    <details
+      name="pricing-group"
+      className="group rounded-3xl bg-white px-5 py-4 shadow-sm sm:px-6"
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700">
+        <h3 className="text-xl font-bold">Pet Stain &amp; Odor Removal</h3>
+        <ChevronDown
+          aria-hidden="true"
+          className="shrink-0 text-amber-700 transition-transform group-open:rotate-180"
+          size={22}
+        />
+      </summary>
+      <PetTreatmentContent />
+    </details>
+  );
+}
+
 export default function Pricing() {
   return (
     <section
@@ -120,12 +191,14 @@ export default function Pricing() {
               initiallyOpen={index === 0}
             />
           ))}
+          <MobilePetTreatmentCard />
         </div>
 
         <div className="mt-10 hidden grid-cols-2 gap-7 md:grid">
           {homepagePricingGroups.map((group) => (
             <PriceCard key={group.title} group={group} />
           ))}
+          <PetTreatmentCard />
         </div>
 
         <aside

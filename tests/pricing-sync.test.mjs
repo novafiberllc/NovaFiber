@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { homepagePricingGroups } from "../src/app/components/main-page/pricing-data.js";
+import {
+  homepagePricingGroups,
+  petTreatmentPriceFactors,
+} from "../src/app/components/main-page/pricing-data.js";
 import { carpetFaqs } from "../src/lib/carpet-cleaning.js";
 
 const serviceIds = [
@@ -45,6 +48,45 @@ test("homepage pricing contains the approved service prices", () => {
     { name: "Room", priceCents: 4_000, suffix: "per room" },
     { name: "Steps", priceCents: 700, suffix: "per step" },
   ]);
+});
+
+test("homepage pricing includes pet stain and odor removal", async () => {
+  const pricingComponent = await readFile(
+    "src/app/components/main-page/Pricing.jsx",
+    "utf8",
+  );
+  const petServicePage = await readFile(
+    "src/app/services/pet-stain-odor-removal/page.js",
+    "utf8",
+  );
+
+  assert.match(pricingComponent, /function PetTreatmentCard/);
+  assert.match(pricingComponent, /function MobilePetTreatmentCard/);
+  assert.match(pricingComponent, /<PetTreatmentCard \/>/);
+  assert.match(pricingComponent, /<MobilePetTreatmentCard \/>/);
+  assert.match(pricingComponent, /shadow-sm md:col-span-2/);
+  assert.doesNotMatch(pricingComponent, /mt-7 hidden rounded-4xl/);
+  assert.match(pricingComponent, /Pet Stain &amp; Odor Removal/);
+  assert.match(
+    pricingComponent,
+    /Pricing is provided after reviewing the affected surface/,
+  );
+  assert.match(pricingComponent, /petTreatmentPriceFactors/);
+  assert.match(petServicePage, /petTreatmentPriceFactors/);
+  assert.doesNotMatch(petServicePage, /const priceFactors/);
+  assert.equal(petTreatmentPriceFactors.length, 8);
+
+  const petTreatmentContent = pricingComponent.slice(
+    pricingComponent.indexOf("function PetTreatmentContent"),
+    pricingComponent.indexOf("function PetTreatmentCard"),
+  );
+  assert.doesNotMatch(petTreatmentContent, /ResponsiveQuoteLink/);
+  assert.doesNotMatch(petTreatmentContent, /md:grid-cols-2/);
+  assert.doesNotMatch(petTreatmentContent, /md:border-l/);
+  assert.match(
+    petTreatmentContent,
+    /border-t border-gray-200 pt-7[\s\S]*sm:grid-cols-2/,
+  );
 });
 
 test("carpet FAQ uses the shared room price", () => {

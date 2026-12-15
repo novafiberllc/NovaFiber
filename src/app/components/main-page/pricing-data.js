@@ -111,4 +111,15 @@ const homepagePricingGroups = [
   },
 ];
 
-export { homepagePricingGroups };
+const petTreatmentPriceFactors = [
+  "Type and size of the affected surface",
+  "Upholstery or carpet material",
+  "Number of items or rooms",
+  "Size of the affected area",
+  "Type and age of the stain",
+  "Odor or contamination depth",
+  "Previous cleaning attempts",
+  "Additional treatment required",
+];
+
+export { homepagePricingGroups, petTreatmentPriceFactors };

@@ -4,6 +4,7 @@ import ServiceImage from "@/app/components/service-page/ServiceImage";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import Hero from "@/app/components/shared/Hero";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
+import { petTreatmentPriceFactors } from "@/app/components/main-page/pricing-data";
 import { businessInfo, contactLinks } from "@/lib/business";
 import { serviceAreas } from "@/lib/service-area";
 import { petStainOdorFaqs } from "@/lib/pet-stain-odor-removal";
@@ -166,17 +167,6 @@ const processSteps = [
     description:
       "We review the treated area, explain any remaining limitations and provide appropriate drying guidance.",
   },
-];
-
-const priceFactors = [
-  "Type and size of the affected surface",
-  "Upholstery or carpet material",
-  "Number of items or rooms",
-  "Size of the affected area",
-  "Type and age of the stain",
-  "Odor or contamination depth",
-  "Previous cleaning attempts",
-  "Additional treatment required",
 ];
 
 const primaryButton =
@@ -362,7 +352,7 @@ export default function PetStainOdorRemovalPage() {
             <div className="border-t border-gray-200 pt-7 md:border-l md:border-t-0 md:pl-8 md:pt-0">
               <h2 className="text-3xl font-bold">What Affects the Price?</h2>
               <ul className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-1 desktop:grid-cols-2">
-                {priceFactors.map((factor) => (
+                {petTreatmentPriceFactors.map((factor) => (
                   <li key={factor} className="flex gap-3 text-gray-700">
                     <span aria-hidden="true" className="text-amber-700">
                       •
