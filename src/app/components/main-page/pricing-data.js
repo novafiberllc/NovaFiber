@@ -104,10 +104,11 @@ const homepagePricingGroups = [
         items: [
           { name: "Room", priceCents: 4_000, suffix: "per room" },
           { name: "Steps", priceCents: 700, suffix: "per step" },
+          { name: "Area Rug", priceCents: 3_500, suffix: "per rug" },
         ],
       },
     ],
-    note: "Starting prices depend on room size and soil level. Stain or odor treatment may affect the final price, which is confirmed after review.",
+    note: "Starting prices depend on size and soil level. Stain or odor treatment may affect the final price, which is confirmed after review.",
   },
 ];
 

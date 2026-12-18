@@ -8,7 +8,6 @@ import Hero from "@/app/components/shared/Hero";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { businessInfo, contactLinks } from "@/lib/business";
 import { carpetFaqs } from "@/lib/carpet-cleaning";
-import { formatUsd } from "@/lib/instant-quote.mjs";
 import { serviceAreas } from "@/lib/service-area";
 
 const canonicalUrl = `${businessInfo.siteUrl}/services/carpet-cleaning`;
@@ -186,9 +185,6 @@ const whiteSectionCardStyle = "border border-gray-200 bg-[#F7F7F7] shadow-sm";
 const pricingGroup = homepagePricingGroups.find(
   (group) => group.id === "carpet-cleaning",
 );
-const carpetRoomPrice = pricingGroup.sections[0].items.find(
-  (item) => item.name === "Room",
-).priceCents;
 
 export default function CarpetCleaningPage() {
   return (
@@ -354,9 +350,7 @@ export default function CarpetCleaningPage() {
               </h2>
               <ServicePriceList group={pricingGroup} />
               <p className="mt-6 leading-relaxed text-gray-600">
-                {formatUsd(carpetRoomPrice)} per room is a starting price. The final price depends on
-                room size and soil level, and stains, odors or additional
-                treatment may affect the total.
+                {pricingGroup.note}
               </p>
             </div>
 

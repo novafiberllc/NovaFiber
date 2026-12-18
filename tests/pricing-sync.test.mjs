@@ -24,6 +24,15 @@ test("service pricing pages use the homepage pricing data", async () => {
   }
 });
 
+test("carpet pricing description uses the shared pricing note", async () => {
+  const page = await readFile(
+    "src/app/services/carpet-cleaning/page.js",
+    "utf8",
+  );
+
+  assert.match(page, /\{pricingGroup\.note\}/);
+});
+
 test("homepage pricing contains the approved service prices", () => {
   const pricingByService = new Map(
     homepagePricingGroups.map((group) => [
@@ -47,6 +56,7 @@ test("homepage pricing contains the approved service prices", () => {
   assert.deepEqual(pricingByService.get("carpet-cleaning"), [
     { name: "Room", priceCents: 4_000, suffix: "per room" },
     { name: "Steps", priceCents: 700, suffix: "per step" },
+    { name: "Area Rug", priceCents: 3_500, suffix: "per rug" },
   ]);
 });
 
