@@ -59,10 +59,13 @@ export default function QuoteReview({
                     <li key={`${item.serviceId}:${item.variantId}`} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto] sm:gap-4">
                       <p className="text-gray-700">
                         {item.variantName} × {item.quantity}
-                        {item.unitPriceCents !== null && ` at ${formatUsd(item.unitPriceCents)} each`}
+                        {item.unitPriceCents !== null &&
+                          ` from ${formatUsd(item.unitPriceCents)} ${item.priceSuffix || "each"}`}
                       </p>
                       <p className="font-bold text-gray-900 sm:text-right">
-                        {item.requiresReview ? "Price upon review" : formatUsd(item.lineTotalCents)}
+                        {item.requiresReview
+                          ? "Price upon review"
+                          : `From ${formatUsd(item.lineTotalCents)}`}
                       </p>
                     </li>
                   ))}

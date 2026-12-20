@@ -51,13 +51,13 @@ export default function EstimateSummary({
                 <p className="mt-1 text-sm text-gray-600">
                   {item.variantName} × {item.quantity}
                   {item.unitPriceCents !== null &&
-                    ` at ${formatUsd(item.unitPriceCents)} each`}
+                    ` from ${formatUsd(item.unitPriceCents)} ${item.priceSuffix || "each"}`}
                 </p>
               </div>
               <p className="font-bold text-gray-900 sm:text-right">
                 {item.requiresReview
                   ? "Price upon review"
-                  : formatUsd(item.lineTotalCents)}
+                  : `From ${formatUsd(item.lineTotalCents)}`}
               </p>
             </li>
           ))}
@@ -67,8 +67,8 @@ export default function EstimateSummary({
           {estimate.minimumAdjustmentCents > 0 && (
             <dl className="mb-4 space-y-2 border-b border-gray-200 pb-4 text-sm text-gray-700">
               <div className="flex flex-wrap justify-between gap-x-4">
-                <dt>Priced services subtotal</dt>
-                <dd>{formatUsd(estimate.pricedSubtotalCents)}</dd>
+                <dt>Priced services starting subtotal</dt>
+                <dd>From {formatUsd(estimate.pricedSubtotalCents)}</dd>
               </div>
               <div className="flex flex-wrap justify-between gap-x-4">
                 <dt>

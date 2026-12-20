@@ -1,7 +1,14 @@
-import { MINIMUM_ORDER_CENTS, quoteServiceMap } from "./instant-quote-config.mjs";
+import {
+  MINIMUM_ORDER_CENTS,
+  quoteServiceMap,
+  quoteServices,
+} from "./instant-quote-config.mjs";
 import { validateAppointmentRequest } from "./appointment-scheduling.mjs";
 
-const MAX_LINE_ITEMS = 25;
+const MAX_LINE_ITEMS = quoteServices.reduce(
+  (total, service) => total + service.variants.length,
+  0,
+);
 const MAX_QUANTITY = 20;
 
 function formatUsd(cents) {
@@ -65,6 +72,7 @@ function calculateEstimate(rawItems) {
       serviceName: service.name,
       variantName: variant.name,
       unitPriceCents: variant.unitPriceCents,
+      priceSuffix: variant.suffix,
       lineTotalCents,
       requiresReview: variant.unitPriceCents === null,
     };

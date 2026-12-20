@@ -5,7 +5,8 @@
 - `src/app/instant-quote/page.js` provides metadata and the `/instant-quote` page.
 - `src/app/components/instant-quote/` contains the wizard UI.
 - `src/app/api/instant-quote/route.js` validates and recalculates submissions.
-- `src/lib/instant-quote-config.mjs` is the single source of service IDs, variants and starting prices.
+- `src/lib/pricing.mjs` is the single source of service IDs, grouped items, starting prices and price suffixes used by the homepage, service pages and instant quote.
+- `src/lib/instant-quote-config.mjs` derives the calculator service and variant configuration from the shared pricing catalog.
 - `src/lib/instant-quote.mjs` contains calculation and contact-validation functions shared by client, server and tests.
 - `src/lib/appointment-config.mjs` contains the temporary appointment schedule and business timezone.
 - `src/lib/appointment-scheduling.mjs` filters and validates appointment requests in `America/Chicago`.
@@ -17,7 +18,7 @@ All money is stored as integer USD cents. Each priced line is `unitPriceCents ×
 
 The estimate shows the priced services subtotal, any adjustment needed to reach the $120 order minimum, and the resulting starting total. When some prices require review, the adjustment is provisional. For requests with only unpriced services, the minimum is shown and the adjustment is determined after review.
 
-Edit prices or add a service in `src/lib/instant-quote-config.mjs`. Use stable IDs, add its variants, then add any service-specific controls to `ServiceDetails.jsx`. The homepage and service-page price displays read from this same configuration.
+Edit prices or add a service in `src/lib/pricing.mjs`. Use stable service and item IDs and preserve the grouped sections used by the homepage and calculator. The instant quote configuration is derived from this catalog. Add service-specific controls to `ServiceDetails.jsx` only when the service needs details beyond quantity and notes.
 
 ## Service area
 

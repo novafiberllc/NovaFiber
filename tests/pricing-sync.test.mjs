@@ -4,7 +4,10 @@ import test from "node:test";
 import {
   homepagePricingGroups,
   petTreatmentPriceFactors,
+  petTreatmentPricing,
+  servicePricingCatalog,
 } from "../src/app/components/main-page/pricing-data.js";
+import { quoteServices } from "../src/lib/instant-quote-config.mjs";
 import { carpetFaqs } from "../src/lib/carpet-cleaning.js";
 
 const serviceIds = [
@@ -60,6 +63,47 @@ test("homepage pricing contains the approved service prices", () => {
   ]);
 });
 
+test("instant quote variants are derived from the shared pricing catalog", () => {
+  const expectedServices = servicePricingCatalog.map((service) => ({
+    id: service.id,
+    name: service.title,
+    variants: service.sections.flatMap((section) =>
+      section.items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        unitPriceCents: item.priceCents,
+        suffix: item.suffix,
+      })),
+    ),
+  }));
+  const actualServices = quoteServices.map((service) => ({
+    id: service.id,
+    name: service.name,
+    variants: service.variants,
+  }));
+
+  assert.deepEqual(actualServices, expectedServices);
+  assert.equal(
+    quoteServices.reduce(
+      (total, service) => total + service.variants.length,
+      0,
+    ),
+    27,
+  );
+});
+
+test("instant quote labels every service price as a starting price", async () => {
+  const [details, estimate, review] = await Promise.all([
+    readFile("src/app/components/instant-quote/ServiceDetails.jsx", "utf8"),
+    readFile("src/app/components/instant-quote/EstimateSummary.jsx", "utf8"),
+    readFile("src/app/components/instant-quote/QuoteReview.jsx", "utf8"),
+  ]);
+
+  assert.match(details, /`from \$\{formatUsd\(variant\.unitPriceCents\)\}/);
+  assert.match(estimate, /`From \$\{formatUsd\(item\.lineTotalCents\)\}`/);
+  assert.match(review, /`From \$\{formatUsd\(item\.lineTotalCents\)\}`/);
+});
+
 test("homepage pricing includes pet stain and odor removal", async () => {
   const pricingComponent = await readFile(
     "src/app/components/main-page/Pricing.jsx",
@@ -76,7 +120,7 @@ test("homepage pricing includes pet stain and odor removal", async () => {
   assert.match(pricingComponent, /<MobilePetTreatmentCard \/>/);
   assert.match(pricingComponent, /shadow-sm md:col-span-2/);
   assert.doesNotMatch(pricingComponent, /mt-7 hidden rounded-4xl/);
-  assert.match(pricingComponent, /Pet Stain &amp; Odor Removal/);
+  assert.match(pricingComponent, /petTreatmentPricing\.title/);
   assert.match(
     pricingComponent,
     /Pricing is provided after reviewing the affected surface/,
@@ -85,6 +129,7 @@ test("homepage pricing includes pet stain and odor removal", async () => {
   assert.match(petServicePage, /petTreatmentPriceFactors/);
   assert.doesNotMatch(petServicePage, /const priceFactors/);
   assert.equal(petTreatmentPriceFactors.length, 8);
+  assert.equal(petTreatmentPricing.title, "Pet Stain & Odor Removal");
 
   const petTreatmentContent = pricingComponent.slice(
     pricingComponent.indexOf("function PetTreatmentContent"),

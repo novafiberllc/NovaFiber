@@ -7,6 +7,7 @@ import { formatUsd } from "@/lib/instant-quote.mjs";
 import {
   homepagePricingGroups,
   petTreatmentPriceFactors,
+  petTreatmentPricing,
 } from "./pricing-data";
 
 function Price({ item }) {
@@ -136,7 +137,7 @@ function PetTreatmentContent() {
 function PetTreatmentCard() {
   return (
     <article className="rounded-4xl bg-white px-6 py-6 shadow-sm md:col-span-2 desktop:px-8">
-      <h3 className="text-2xl font-bold">Pet Stain &amp; Odor Removal</h3>
+      <h3 className="text-2xl font-bold">{petTreatmentPricing.title}</h3>
       <PetTreatmentContent />
     </article>
   );
@@ -149,7 +150,7 @@ function MobilePetTreatmentCard() {
       className="group rounded-3xl bg-white px-5 py-4 shadow-sm sm:px-6"
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700">
-        <h3 className="text-xl font-bold">Pet Stain &amp; Odor Removal</h3>
+        <h3 className="text-xl font-bold">{petTreatmentPricing.title}</h3>
         <ChevronDown
           aria-hidden="true"
           className="shrink-0 text-amber-700 transition-transform group-open:rotate-180"

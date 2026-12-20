@@ -27,6 +27,7 @@ import {
   submitQuote,
 } from "../src/lib/quote-submission.mjs";
 import { serviceAreaCities } from "../src/lib/service-area.js";
+import { quoteServices } from "../src/lib/instant-quote-config.mjs";
 
 function createLiveQuotePayload({ email = "alex@example.com" } = {}) {
   return {
@@ -34,8 +35,8 @@ function createLiveQuotePayload({ email = "alex@example.com" } = {}) {
     clientSubmissionId: "11111111-2222-4333-8444-555555555555",
     submissionMode: "live",
     estimate: calculateEstimate([
-      { serviceId: "couch-sofa-cleaning", variantId: "2-seats", quantity: 1 },
-      { serviceId: "upholstery-cleaning", variantId: "armchair", quantity: 2 },
+      { serviceId: "couch-sofa-cleaning", variantId: "loveseat", quantity: 1 },
+      { serviceId: "upholstery-cleaning", variantId: "club-chair", quantity: 2 },
       { serviceId: "pet-stain-odor-removal", variantId: "treatment", quantity: 1 },
     ]),
     contact: {
@@ -107,10 +108,10 @@ test("selects services without adding quote items and only prices explicit quant
   assert.deepEqual(state.items, []);
   assert.equal(validateQuoteConfiguration(state.selectedServices, state.items).isValid, false);
 
-  state = setQuoteItemQuantity(state, "couch-sofa-cleaning", "3-seats", 1);
+  state = setQuoteItemQuantity(state, "couch-sofa-cleaning", "straight-3-seat-sofa", 1);
   state = setQuoteItemQuantity(state, "mattress-cleaning", "queen", 1);
   assert.equal(validateQuoteConfiguration(state.selectedServices, state.items).isValid, true);
-  assert.equal(calculateEstimate(state.items).pricedSubtotalCents, 25800);
+  assert.equal(calculateEstimate(state.items).pricedSubtotalCents, 26000);
 
   state = toggleQuoteService(state, "couch-sofa-cleaning");
   assert.deepEqual(state.selectedServices, ["mattress-cleaning"]);
@@ -118,12 +119,12 @@ test("selects services without adding quote items and only prices explicit quant
     state.items.map((item) => item.serviceId),
     ["mattress-cleaning"],
   );
-  assert.equal(calculateEstimate(state.items).pricedSubtotalCents, 12900);
+  assert.equal(calculateEstimate(state.items).pricedSubtotalCents, 14000);
 });
 
 test("removing an empty service lets the remaining configured service continue", () => {
   let state = createQuoteSelectionState("upholstery-cleaning");
-  state = setQuoteItemQuantity(state, "upholstery-cleaning", "loveseat", 1);
+  state = setQuoteItemQuantity(state, "upholstery-cleaning", "ottoman", 1);
   state = toggleQuoteService(state, "mattress-cleaning");
   state = setQuoteServiceDetail(state, "mattress-cleaning", "notes", "Extra details");
   assert.equal(validateQuoteConfiguration(state.selectedServices, state.items).isValid, false);
@@ -132,13 +133,13 @@ test("removing an empty service lets the remaining configured service continue",
   assert.deepEqual(state.selectedServices, ["upholstery-cleaning"]);
   assert.deepEqual(state.serviceDetails, {});
   assert.equal(validateQuoteConfiguration(state.selectedServices, state.items).isValid, true);
-  assert.equal(calculateEstimate(state.items).minimumAdjustmentCents, 2100);
+  assert.equal(calculateEstimate(state.items).minimumAdjustmentCents, 7500);
 });
 
 test("reselecting a removed service starts its quantities at zero again", () => {
   let state = createQuoteSelectionState();
   state = toggleQuoteService(state, "couch-sofa-cleaning");
-  state = setQuoteItemQuantity(state, "couch-sofa-cleaning", "2-seats", 2);
+  state = setQuoteItemQuantity(state, "couch-sofa-cleaning", "loveseat", 2);
   state = toggleQuoteService(state, "couch-sofa-cleaning");
   state = toggleQuoteService(state, "couch-sofa-cleaning");
 
@@ -163,23 +164,23 @@ test("normalizes valid and unknown service URL parameters", () => {
 
 test("keeps different variants unique and updates quantity without duplicates", () => {
   let state = createQuoteSelectionState("couch-sofa-cleaning");
-  state = setQuoteItemQuantity(state, "couch-sofa-cleaning", "4-seats", 1);
+  state = setQuoteItemQuantity(state, "couch-sofa-cleaning", "straight-4-seat-sofa", 1);
   state = setQuoteItemQuantity(
     state,
     "couch-sofa-cleaning",
-    "3-seats",
+    "straight-3-seat-sofa",
     2,
   );
   state = setQuoteItemQuantity(
     state,
     "couch-sofa-cleaning",
-    "3-seats",
+    "straight-3-seat-sofa",
     3,
   );
 
   assert.equal(state.items.length, 2);
   assert.equal(
-    state.items.find((item) => item.variantId === "3-seats").quantity,
+    state.items.find((item) => item.variantId === "straight-3-seat-sofa").quantity,
     3,
   );
   assert.doesNotThrow(() => calculateEstimate(state.items));
@@ -188,24 +189,24 @@ test("keeps different variants unique and updates quantity without duplicates", 
 test("calculates individual sofa and queen mattress regression prices", () => {
   assert.equal(
     calculateEstimate([
-      { serviceId: "couch-sofa-cleaning", variantId: "2-seats", quantity: 1 },
+      { serviceId: "couch-sofa-cleaning", variantId: "loveseat", quantity: 1 },
     ]).pricedSubtotalCents,
-    10900,
+    9900,
   );
   assert.equal(
     calculateEstimate([
       { serviceId: "mattress-cleaning", variantId: "queen", quantity: 1 },
     ]).pricedSubtotalCents,
-    12900,
+    14000,
   );
 });
 
 test("calculates sofa plus queen mattress", () => {
   const estimate = calculateEstimate([
-    { serviceId: "couch-sofa-cleaning", variantId: "2-seats", quantity: 1 },
+    { serviceId: "couch-sofa-cleaning", variantId: "loveseat", quantity: 1 },
     { serviceId: "mattress-cleaning", variantId: "queen", quantity: 1 },
   ]);
-  assert.equal(estimate.pricedSubtotalCents, 23800);
+  assert.equal(estimate.pricedSubtotalCents, 23900);
   assert.equal(estimate.hasReviewItems, false);
 });
 
@@ -213,26 +214,27 @@ test("calculates multiple carpet rooms with integer cents", () => {
   const estimate = calculateEstimate([
     { serviceId: "carpet-cleaning", variantId: "room", quantity: 2 },
   ]);
-  assert.equal(estimate.pricedSubtotalCents, 10000);
-  assert.equal(estimate.minimumAdjustmentCents, 2000);
+  assert.equal(estimate.pricedSubtotalCents, 8000);
+  assert.equal(estimate.minimumAdjustmentCents, 4000);
   assert.equal(estimate.estimatedStartingTotalCents, 12000);
+  assert.equal(estimate.lineItems[0].priceSuffix, "per room");
 });
 
 test("applies no minimum adjustment when the subtotal meets or exceeds $120", () => {
-  for (const quantity of [4, 5]) {
+  for (const quantity of [8, 9]) {
     const estimate = calculateEstimate([
       { serviceId: "carpet-cleaning", variantId: "room", quantity: 2 },
-      { serviceId: "upholstery-cleaning", variantId: "chair-barstool", quantity },
+      { serviceId: "upholstery-cleaning", variantId: "upholstered-seat-dining-chair", quantity },
     ]);
     assert.equal(estimate.minimumAdjustmentCents, 0);
-    assert.equal(estimate.estimatedStartingTotalCents, 10000 + quantity * 500);
+    assert.equal(estimate.estimatedStartingTotalCents, 8000 + quantity * 500);
   }
 });
 
 test("calculates loveseat plus chair", () => {
   const estimate = calculateEstimate([
-    { serviceId: "upholstery-cleaning", variantId: "loveseat", quantity: 1 },
-    { serviceId: "upholstery-cleaning", variantId: "chair-barstool", quantity: 1 },
+    { serviceId: "couch-sofa-cleaning", variantId: "loveseat", quantity: 1 },
+    { serviceId: "upholstery-cleaning", variantId: "upholstered-seat-dining-chair", quantity: 1 },
   ]);
   assert.equal(estimate.pricedSubtotalCents, 10400);
 });
@@ -251,11 +253,11 @@ test("keeps review-only service out of the priced subtotal", () => {
 
 test("marks a mixed estimate as partial", () => {
   const estimate = calculateEstimate([
-    { serviceId: "couch-sofa-cleaning", variantId: "2-seats", quantity: 1 },
+    { serviceId: "couch-sofa-cleaning", variantId: "loveseat", quantity: 1 },
     { serviceId: "pet-stain-odor-removal", variantId: "treatment", quantity: 1 },
   ]);
-  assert.equal(estimate.pricedSubtotalCents, 10900);
-  assert.equal(estimate.minimumAdjustmentCents, 1100);
+  assert.equal(estimate.pricedSubtotalCents, 9900);
+  assert.equal(estimate.minimumAdjustmentCents, 2100);
   assert.equal(estimate.estimatedStartingTotalCents, 12000);
   assert.equal(estimate.hasReviewItems, true);
 });
@@ -275,6 +277,29 @@ test("rejects unknown variants, duplicates and invalid quantities", () => {
   assert.throws(
     () => normalizeQuoteItems([{ serviceId: "carpet-cleaning", variantId: "room", quantity: -1 }]),
     /quantity/i,
+  );
+});
+
+test("accepts every shared pricing position in one estimate", () => {
+  const items = quoteServices.flatMap((service) =>
+    service.variants.map((variant) => ({
+      serviceId: service.id,
+      variantId: variant.id,
+      quantity: 1,
+    })),
+  );
+  const estimate = calculateEstimate(items);
+
+  assert.equal(items.length, 27);
+  assert.equal(estimate.lineItems.length, 27);
+  assert.equal(estimate.hasReviewItems, true);
+  assert.equal(
+    estimate.lineItems.find((item) => item.variantId === "steps").unitPriceCents,
+    700,
+  );
+  assert.equal(
+    estimate.lineItems.find((item) => item.variantId === "area-rug").unitPriceCents,
+    3_500,
   );
 });
 
@@ -409,7 +434,7 @@ test("server-style contact validation rechecks appointment availability", () => 
 
 test("review data includes every service, contact field, appointment and area status", () => {
   const estimate = calculateEstimate([
-    { serviceId: "couch-sofa-cleaning", variantId: "2-seats", quantity: 1 },
+    { serviceId: "couch-sofa-cleaning", variantId: "loveseat", quantity: 1 },
     { serviceId: "pet-stain-odor-removal", variantId: "treatment", quantity: 1 },
   ]);
   const review = buildQuoteReviewData(
@@ -511,35 +536,35 @@ test("builds complete Formspree fields from server-calculated quote data", () =>
   assert.equal(fields.preferred_time_window, "10:00 AM – 11:00 AM");
   assert.equal(fields.utm_source, "google");
   assert.equal(fields.service_1_name, "Couch & Sofa Cleaning");
-  assert.equal(fields.service_1_line_starting_price, "$109");
+  assert.equal(fields.service_1_line_starting_price, "$99");
   assert.equal(fields.service_2_quantity, "2");
-  assert.equal(fields.service_2_line_starting_price, "$78");
+  assert.equal(fields.service_2_line_starting_price, "$90");
   assert.equal(fields.service_3_line_starting_price, "Price upon review");
   assert.equal(fields.service_3_surface_type, "Carpet");
   assert.equal(fields.service_3_main_concern, "Odors");
-  assert.equal(fields.estimated_starting_subtotal, "$187");
-  assert.equal(fields.estimated_starting_total, "$187");
+  assert.equal(fields.estimated_starting_subtotal, "$189");
+  assert.equal(fields.estimated_starting_total, "$189");
   assert.equal(fields.minimum_order_adjustment, undefined);
   assert.match(fields.message, /NEW NOVAFIBER INSTANT QUOTE REQUEST/);
   assert.match(fields.message, /Couch & Sofa Cleaning/);
-  assert.match(fields.message, /Unit Starting Price: \$39/);
+  assert.match(fields.message, /Unit Starting Price: \$45/);
   assert.match(fields.message, /Treatment Area Quantity: 1/);
   assert.match(fields.message, /Additional treatment pricing is not included/);
   assert.match(fields.message, /utm_campaign: winter-cleaning/);
-  assert.match(fields.subject, /From \$187/);
+  assert.match(fields.subject, /From \$189/);
 });
 
 test("includes the minimum adjustment and adjusted total in the owner notification", () => {
   const payload = createLiveQuotePayload();
-  const sofa = { serviceId: "couch-sofa-cleaning", variantId: "2-seats", quantity: 1 };
+  const sofa = { serviceId: "couch-sofa-cleaning", variantId: "loveseat", quantity: 1 };
   const treatment = { serviceId: "pet-stain-odor-removal", variantId: "treatment", quantity: 1 };
   const priced = buildFormspreeFields({ ...payload, estimate: calculateEstimate([sofa]) });
-  assert.equal(priced.estimated_starting_subtotal, "$109");
+  assert.equal(priced.estimated_starting_subtotal, "$99");
   assert.equal(priced.minimum_order, "$120");
-  assert.equal(priced.minimum_order_adjustment, "$11");
+  assert.equal(priced.minimum_order_adjustment, "$21");
   assert.equal(priced.estimated_starting_total, "$120");
   assert.match(priced.subject, /From \$120/);
-  assert.ok(priced.message.includes("Minimum Order Adjustment: +$11"));
+  assert.ok(priced.message.includes("Minimum Order Adjustment: +$21"));
   assert.ok(priced.message.includes("Estimated Starting Total: From $120"));
 
   const mixed = buildFormspreeFields({ ...payload, estimate: calculateEstimate([sofa, treatment]) });

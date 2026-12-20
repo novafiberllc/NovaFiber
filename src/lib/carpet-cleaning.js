@@ -1,4 +1,4 @@
-import { homepagePricingGroups } from "../app/components/main-page/pricing-data.js";
+import { homepagePricingGroups } from "./pricing.mjs";
 import { formatUsd } from "./instant-quote.mjs";
 
 const carpetRoomPrice = homepagePricingGroups

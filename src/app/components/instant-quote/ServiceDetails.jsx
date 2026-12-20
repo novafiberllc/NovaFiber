@@ -57,23 +57,34 @@ export default function ServiceDetails({
                   Remove service
                 </button>
               </div>
-              <div className="mt-2 grid gap-3 md:grid-cols-2">
-                {service.variants.map((variant) => (
-                  <div key={variant.id}>
-                    <QuantitySelector
-                      id={`${service.id}-${variant.id}`}
-                      label={variant.name}
-                      quantity={getQuantity(service.id, variant.id)}
-                      onChange={(quantity) =>
-                        onQuantityChange(service.id, variant.id, quantity)
-                      }
-                    />
-                    <p className="mt-1 pl-2 text-xs text-gray-500">
-                      {variant.unitPriceCents === null
-                        ? "Price upon review"
-                        : `${formatUsd(variant.unitPriceCents)} each`}
-                    </p>
-                  </div>
+              <div className="mt-2 space-y-5">
+                {service.sections.map((section, sectionIndex) => (
+                  <section key={section.title || sectionIndex}>
+                    {section.title && (
+                      <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-amber-700">
+                        {section.title}
+                      </h4>
+                    )}
+                    <div className="grid gap-3 md:grid-cols-2">
+                      {section.variants.map((variant) => (
+                        <div key={variant.id}>
+                          <QuantitySelector
+                            id={`${service.id}-${variant.id}`}
+                            label={variant.name}
+                            quantity={getQuantity(service.id, variant.id)}
+                            onChange={(quantity) =>
+                              onQuantityChange(service.id, variant.id, quantity)
+                            }
+                          />
+                          <p className="mt-1 pl-2 text-xs text-gray-500">
+                            {variant.unitPriceCents === null
+                              ? "Price upon review"
+                              : `from ${formatUsd(variant.unitPriceCents)} ${variant.suffix || "each"}`}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
                 ))}
               </div>
 
