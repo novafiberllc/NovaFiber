@@ -1,13 +1,21 @@
 import { Minus, Plus } from "lucide-react";
 import { MAX_QUANTITY } from "@/lib/instant-quote.mjs";
 
-export default function QuantitySelector({ id, label, quantity, onChange }) {
+export default function QuantitySelector({ id, icon, label, quantity, onChange }) {
   return (
-    <div className="flex min-h-16 items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white px-4 py-3">
-      <label htmlFor={id} className="min-w-0 font-medium text-gray-800">
-        {label}
+    <div className="flex min-h-16 flex-col items-stretch justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
+      <label
+        htmlFor={id}
+        className="flex min-w-0 items-center gap-3 font-medium text-gray-800"
+      >
+        {icon && (
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+            {icon}
+          </span>
+        )}
+        <span>{label}</span>
       </label>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center justify-end gap-2">
         <button
           type="button"
           aria-label={`Decrease ${label} quantity`}

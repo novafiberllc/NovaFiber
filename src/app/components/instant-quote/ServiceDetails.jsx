@@ -1,4 +1,5 @@
 import { Trash2 } from "lucide-react";
+import FurnitureIcon from "./FurnitureIcon";
 import MinimumOrderNotice from "./MinimumOrderNotice";
 import QuantitySelector from "./QuantitySelector";
 import SelectField from "./SelectField";
@@ -32,13 +33,18 @@ export default function ServiceDetails({
         Tell us about your cleaning
       </h3>
       <p className="mt-3 text-gray-600">
-        Set each quantity to zero if you do not need that item. Starting prices update automatically.
+        Set each quantity to zero if you do not need that item. Starting prices
+        update automatically.
       </p>
 
       <div className="mt-7 space-y-6">
         {selectedServices.map((serviceId) => {
           const service = quoteServiceMap.get(serviceId);
           const details = serviceDetails[serviceId] || {};
+          const showsFurnitureIcons = [
+            "couch-sofa-cleaning",
+            "mattress-cleaning",
+          ].includes(service.id);
 
           return (
             <fieldset
@@ -65,11 +71,19 @@ export default function ServiceDetails({
                         {section.title}
                       </h4>
                     )}
-                    <div className="grid gap-3 md:grid-cols-2">
+                    <div className="grid gap-3 lg:grid-cols-2">
                       {section.variants.map((variant) => (
                         <div key={variant.id}>
                           <QuantitySelector
                             id={`${service.id}-${variant.id}`}
+                            icon={
+                              showsFurnitureIcons ? (
+                                <FurnitureIcon
+                                  serviceId={service.id}
+                                  variantId={variant.id}
+                                />
+                              ) : null
+                            }
                             label={variant.name}
                             quantity={getQuantity(service.id, variant.id)}
                             onChange={(quantity) =>
@@ -135,7 +149,11 @@ export default function ServiceDetails({
         })}
       </div>
       <MinimumOrderNotice estimate={estimate} />
-      {error && <p className="mt-4 font-medium text-red-700" role="alert">{error}</p>}
+      {error && (
+        <p className="mt-4 font-medium text-red-700" role="alert">
+          {error}
+        </p>
+      )}
     </section>
   );
 }
