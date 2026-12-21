@@ -14,6 +14,8 @@ import {
 import { buildQuoteReviewData } from "../src/lib/quote-review.mjs";
 import {
   createQuoteSelectionState,
+  getFirstUnconfiguredService,
+  getServiceSelectedQuantity,
   normalizeInitialService,
   setQuoteItemQuantity,
   setQuoteServiceDetail,
@@ -92,6 +94,44 @@ test("starts with no selected services or quote items", () => {
   const state = createQuoteSelectionState();
   assert.deepEqual(state.selectedServices, []);
   assert.deepEqual(state.items, []);
+});
+
+test("finds the first selected service that still needs an item", () => {
+  const selectedServices = [
+    "couch-sofa-cleaning",
+    "mattress-cleaning",
+    "carpet-cleaning",
+  ];
+  const items = [
+    { serviceId: "couch-sofa-cleaning", variantId: "loveseat", quantity: 1 },
+    { serviceId: "carpet-cleaning", variantId: "room", quantity: 2 },
+  ];
+
+  assert.equal(
+    getFirstUnconfiguredService(selectedServices, items),
+    "mattress-cleaning",
+  );
+  assert.equal(
+    getFirstUnconfiguredService(
+      selectedServices,
+      [
+        ...items,
+        { serviceId: "mattress-cleaning", variantId: "queen", quantity: 1 },
+      ],
+    ),
+    "",
+  );
+});
+
+test("sums selected quantities for an accordion service status", () => {
+  const items = [
+    { serviceId: "carpet-cleaning", variantId: "room", quantity: 2 },
+    { serviceId: "carpet-cleaning", variantId: "steps", quantity: 3 },
+    { serviceId: "mattress-cleaning", variantId: "queen", quantity: 1 },
+  ];
+
+  assert.equal(getServiceSelectedQuantity("carpet-cleaning", items), 5);
+  assert.equal(getServiceSelectedQuantity("upholstery-cleaning", items), 0);
 });
 
 test("selects services without adding quote items and only prices explicit quantities", () => {

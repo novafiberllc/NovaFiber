@@ -21,6 +21,7 @@ import {
 } from "@/lib/appointment-scheduling.mjs";
 import {
   createQuoteSelectionState,
+  getFirstUnconfiguredService,
   setQuoteItemQuantity,
   setQuoteServiceDetail,
   toggleQuoteService,
@@ -53,6 +54,8 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
     createQuoteSelectionState(initialService),
   );
   const { selectedServices, items, serviceDetails } = quoteState;
+  const [openServiceId, setOpenServiceId] = useState(initialService);
+  const [detailsFocusRequest, setDetailsFocusRequest] = useState(0);
   const [contact, setContact] = useState(initialContact);
   const [servicesTouched, setServicesTouched] = useState(false);
   const [touchedFields, setTouchedFields] = useState({});
@@ -156,8 +159,18 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
   }
 
   function handleRemoveService(serviceId) {
+    const remainingServices = selectedServices.filter((id) => id !== serviceId);
     handleToggle(serviceId);
-    if (selectedServices.length === 1) moveTo(1);
+
+    if (remainingServices.length === 0) {
+      setOpenServiceId("");
+      moveTo(1);
+      return;
+    }
+
+    if (openServiceId === serviceId) {
+      setOpenServiceId(remainingServices[0]);
+    }
   }
 
   function handleQuantityChange(serviceId, variantId, quantity) {
@@ -201,6 +214,7 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
     announceStart();
 
     if (step === 1 && selectedServices.length) {
+      setOpenServiceId(selectedServices[0]);
       completeStep(2);
       return;
     }
@@ -208,6 +222,14 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
     if (step === 2) {
       if (!quoteValidation.isValid) {
         setStepError(quoteValidation.error);
+        const invalidServiceId = getFirstUnconfiguredService(
+          selectedServices,
+          items,
+        );
+        if (invalidServiceId) {
+          setOpenServiceId(invalidServiceId);
+          setDetailsFocusRequest((current) => current + 1);
+        }
         return;
       }
       completeStep(3);
@@ -329,6 +351,8 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
   function handleRestart() {
     setStep(1);
     setQuoteState(createQuoteSelectionState());
+    setOpenServiceId("");
+    setDetailsFocusRequest(0);
     setContact(initialContact);
     setServicesTouched(false);
     setTouchedFields({});
@@ -355,7 +379,7 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
   const finalSubmissionUnavailable =
     step === 5 && !["demo", "live"].includes(submissionMode);
   const continueDisabled =
-    !stepIsValid || isSubmitting || finalSubmissionUnavailable;
+    (step !== 2 && !stepIsValid) || isSubmitting || finalSubmissionUnavailable;
 
   return (
     <div
@@ -404,8 +428,16 @@ export default function InstantQuoteWizard({ initialService = "", submissionMode
             serviceDetails={serviceDetails}
             onDetailsChange={handleDetailsChange}
             onRemoveService={handleRemoveService}
+            openServiceId={openServiceId}
+            onToggleService={(serviceId) =>
+              setOpenServiceId((current) =>
+                current === serviceId ? "" : serviceId,
+              )
+            }
+            focusServiceId={openServiceId}
+            focusRequest={detailsFocusRequest}
             estimate={estimate}
-            error={items.length ? stepError || quoteValidation.error : ""}
+            error={stepError}
           />
         )}
         {step === 3 && estimate && (

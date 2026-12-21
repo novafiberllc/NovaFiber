@@ -67,8 +67,21 @@ function setQuoteServiceDetail(state, serviceId, field, value) {
   };
 }
 
+function getFirstUnconfiguredService(selectedServices, items) {
+  const configuredServices = new Set(items.map((item) => item.serviceId));
+  return selectedServices.find((serviceId) => !configuredServices.has(serviceId)) || "";
+}
+
+function getServiceSelectedQuantity(serviceId, items) {
+  return items
+    .filter((item) => item.serviceId === serviceId)
+    .reduce((total, item) => total + item.quantity, 0);
+}
+
 export {
   createQuoteSelectionState,
+  getFirstUnconfiguredService,
+  getServiceSelectedQuantity,
   normalizeInitialService,
   setQuoteItemQuantity,
   setQuoteServiceDetail,
