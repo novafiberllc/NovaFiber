@@ -1,4 +1,5 @@
 import InstantQuoteWizard from "@/app/components/instant-quote/InstantQuoteWizard";
+import InstantQuoteContent from "@/app/components/instant-quote/InstantQuoteContent";
 import Hero from "@/app/components/shared/Hero";
 import { businessInfo } from "@/lib/business";
 import { normalizeInitialService } from "@/lib/quote-selection.mjs";
@@ -53,6 +54,8 @@ export default async function InstantQuotePage({ searchParams }) {
           />
         </div>
       </section>
+
+      <InstantQuoteContent />
     </>
   );
 }
