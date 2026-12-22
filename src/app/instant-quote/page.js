@@ -37,6 +37,18 @@ export const metadata = {
   },
 };
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": `${canonicalUrl}#webpage`,
+  url: canonicalUrl,
+  name: "Cleaning Cost Calculator | NovaFiber",
+  description: metadataDescription,
+  inLanguage: "en-US",
+  isPartOf: { "@id": `${businessInfo.siteUrl}/#website` },
+  about: { "@id": businessInfo.businessId },
+};
+
 export default async function InstantQuotePage({ searchParams }) {
   const params = await searchParams;
   const requestedService = String(params?.service || "");
@@ -45,6 +57,12 @@ export default async function InstantQuotePage({ searchParams }) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       <Hero title="Get Your Instant Cleaning Cost Estimate" />
 
       <section

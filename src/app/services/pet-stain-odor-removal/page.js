@@ -50,6 +50,25 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": ["WebPage", "FAQPage"],
+      "@id": `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: "Pet Stain & Odor Removal in Bolingbrook, IL | NovaFiber",
+      description: metadataDescription,
+      inLanguage: "en-US",
+      isPartOf: { "@id": `${businessInfo.siteUrl}/#website` },
+      about: { "@id": `${canonicalUrl}#service` },
+      breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` },
+      mainEntity: petStainOdorFaqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    },
+    {
       "@type": "LocalBusiness",
       "@id": businessInfo.businessId,
       name: businessInfo.name,
@@ -75,6 +94,7 @@ const structuredData = {
       description: metadataDescription,
       provider: { "@id": businessInfo.businessId },
       areaServed,
+      mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` },
     },
     {
       "@type": "BreadcrumbList",
@@ -99,18 +119,6 @@ const structuredData = {
           item: canonicalUrl,
         },
       ],
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${canonicalUrl}#faq`,
-      mainEntity: petStainOdorFaqs.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: faq.answer,
-        },
-      })),
     },
   ],
 };

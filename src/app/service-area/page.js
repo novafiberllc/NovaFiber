@@ -60,7 +60,10 @@ const structuredData = {
       url: canonicalUrl,
       name: metadataTitle,
       description: metadataDescription,
+      inLanguage: "en-US",
+      isPartOf: { "@id": `${businessInfo.siteUrl}/#website` },
       about: { "@id": businessInfo.businessId },
+      breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` },
     },
     {
       "@type": "BreadcrumbList",

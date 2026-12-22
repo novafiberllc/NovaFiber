@@ -51,6 +51,25 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": ["WebPage", "FAQPage"],
+      "@id": `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: "Couch & Sofa Cleaning in Bolingbrook, IL | NovaFiber",
+      description: metadataDescription,
+      inLanguage: "en-US",
+      isPartOf: { "@id": `${businessInfo.siteUrl}/#website` },
+      about: { "@id": `${canonicalUrl}#service` },
+      breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` },
+      mainEntity: couchSofaFaqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    },
+    {
       "@type": "LocalBusiness",
       "@id": businessInfo.businessId,
       name: businessInfo.name,
@@ -76,6 +95,7 @@ const structuredData = {
       provider: { "@id": businessInfo.businessId },
       areaServed,
       description: metadataDescription,
+      mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` },
     },
     {
       "@type": "BreadcrumbList",
@@ -100,18 +120,6 @@ const structuredData = {
           item: canonicalUrl,
         },
       ],
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${canonicalUrl}#faq`,
-      mainEntity: couchSofaFaqs.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: faq.answer,
-        },
-      })),
     },
   ],
 };
