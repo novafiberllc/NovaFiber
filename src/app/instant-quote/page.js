@@ -40,14 +40,37 @@ export const metadata = {
 
 const structuredData = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": `${canonicalUrl}#webpage`,
-  url: canonicalUrl,
-  name: "Cleaning Cost Calculator | NovaFiber",
-  description: metadataDescription,
-  inLanguage: "en-US",
-  isPartOf: { "@id": `${businessInfo.siteUrl}/#website` },
-  about: { "@id": businessInfo.businessId },
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: "Cleaning Cost Calculator | NovaFiber",
+      description: metadataDescription,
+      inLanguage: "en-US",
+      isPartOf: { "@id": `${businessInfo.siteUrl}/#website` },
+      about: { "@id": businessInfo.businessId },
+      breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${canonicalUrl}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: `${businessInfo.siteUrl}/`,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Instant Quote",
+          item: canonicalUrl,
+        },
+      ],
+    },
+  ],
 };
 
 export default async function InstantQuotePage({ searchParams }) {
