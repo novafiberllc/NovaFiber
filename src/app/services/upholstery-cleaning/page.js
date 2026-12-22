@@ -251,7 +251,7 @@ export default function UpholsteryCleaningPage() {
             </nav>
           }
           trustItems={[
-            `★ ${businessInfo.googleRating} Google Rating (${businessInfo.googleReviewCount} reviews)`,
+            `★ ${businessInfo.googleRating} Google Rating`,
             businessInfo.location.label,
             "Professional Equipment",
             "Stain & Odor Treatment",

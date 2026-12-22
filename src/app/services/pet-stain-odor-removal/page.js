@@ -240,7 +240,7 @@ export default function PetStainOdorRemovalPage() {
             </nav>
           }
           trustItems={[
-            `★ ${businessInfo.googleRating} Google Rating (${businessInfo.googleReviewCount} reviews)`,
+            `★ ${businessInfo.googleRating} Google Rating`,
             businessInfo.location.label,
             "Professional Equipment",
             "Targeted Stain & Odor Treatment",

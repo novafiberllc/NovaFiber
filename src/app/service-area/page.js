@@ -206,7 +206,7 @@ export default function ServiceAreaPage() {
             </nav>
           }
           trustItems={[
-            `★ ${businessInfo.googleRating} Google Rating (${businessInfo.googleReviewCount} reviews)`,
+            `★ ${businessInfo.googleRating} Google Rating`,
             "Based in Bolingbrook, IL",
             "Chicago Suburbs",
             "On-Site Cleaning Service",
