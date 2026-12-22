@@ -1,3 +1,4 @@
+import Link from "next/link";
 import InstantQuoteWizard from "@/app/components/instant-quote/InstantQuoteWizard";
 import InstantQuoteContent from "@/app/components/instant-quote/InstantQuoteContent";
 import Hero from "@/app/components/shared/Hero";
@@ -63,7 +64,49 @@ export default async function InstantQuotePage({ searchParams }) {
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
-      <Hero title="Get Your Instant Cleaning Cost Estimate" />
+      <section className="w-full bg-white pb-10 desktop:pb-20">
+        <Hero
+          variant="service"
+          eyebrow="INSTANT QUOTE"
+          title="Get Your Instant Cleaning Cost Estimate"
+          description="Select the services and items you need to get a personalized starting estimate in just a few steps."
+          primaryAction={{
+            label: "Build Instant Estimate",
+            href: "#quote-calculator",
+            ariaLabel: "Build your instant cleaning estimate",
+          }}
+          secondaryAction={{
+            type: "responsiveQuote",
+            label: "Send Photos for a Quote",
+          }}
+          backgroundImage="/image/hero1.jpg"
+          backgroundPosition="center"
+          overlay="service"
+          breadcrumb={
+            <nav aria-label="Breadcrumb" className="text-sm text-white/90">
+              <ol className="flex flex-wrap items-center gap-2">
+                <li>
+                  <Link
+                    href="/"
+                    className="inline-flex min-h-11 items-center hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                  >
+                    Home
+                  </Link>
+                </li>
+                <li aria-hidden="true">&gt;</li>
+                <li aria-current="page" className="py-3 text-white">
+                  Instant Quote
+                </li>
+              </ol>
+            </nav>
+          }
+          trustItems={[
+            `★ ${businessInfo.googleRating} Google Rating`,
+            businessInfo.location.label,
+            "Multiple Services in One Estimate",
+          ]}
+        />
+      </section>
 
       <section
         id="quote-calculator"
