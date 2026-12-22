@@ -217,6 +217,15 @@ export default function MobileMenu({ tone = "light" }) {
                 )}
               </li>
             ))}
+            <li className="border-b border-gray-700">
+              <Link
+                href="/instant-quote#quote-calculator"
+                onClick={() => closeMenu()}
+                className="navbar-item flex min-h-11 items-center px-5 py-3 text-white transition-colors duration-200 hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                Instant Quote
+              </Link>
+            </li>
           </ul>
         </nav>
         <a
