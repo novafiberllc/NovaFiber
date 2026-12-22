@@ -8,7 +8,7 @@ import { getQuoteSubmissionMode } from "@/lib/quote-submission.mjs";
 const canonicalUrl = `${businessInfo.siteUrl}/instant-quote`;
 const metadataDescription =
   "Get an instant cleaning cost estimate for sofas, upholstery, mattresses and carpets in Bolingbrook and the Chicago suburbs.";
-const socialImage = `${businessInfo.siteUrl}/image/hero1.jpg`;
+const socialImage = `${businessInfo.siteUrl}/image/instant-quote-og.jpg`;
 
 export const metadata = {
   title: "Cleaning Cost Calculator | NovaFiber",
@@ -75,11 +75,15 @@ export default async function InstantQuotePage({ searchParams }) {
             <p className="text-sm font-bold uppercase tracking-widest text-amber-700">
               Instant quote calculator
             </p>
-            <h2 id="instant-quote-heading" className="mt-2 text-3xl font-bold sm:text-4xl">
+            <h2
+              id="instant-quote-heading"
+              className="mt-2 text-3xl font-bold sm:text-4xl"
+            >
               Build Your Personalized Cleaning Estimate
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-gray-600">
-              Select your cleaning services and get a personalized starting estimate in just a few steps.
+              Select your cleaning services and get a personalized starting
+              estimate in just a few steps.
             </p>
           </div>
           <InstantQuoteWizard
