@@ -5,6 +5,7 @@ import ServicePriceList from "@/app/components/service-page/ServicePriceList";
 import { homepagePricingGroups } from "@/app/components/main-page/pricing-data";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import Hero from "@/app/components/shared/Hero";
+import InstantEstimateLink from "@/app/components/shared/InstantEstimateLink";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { businessInfo, contactLinks } from "@/lib/business";
 import { serviceAreas } from "@/lib/service-area";
@@ -370,10 +371,13 @@ export default function UpholsteryCleaningPage() {
               Need a more accurate price? Send us photos of each item and
               we&apos;ll review the details.
             </p>
-            <ResponsiveQuoteLink
-              className={`${primaryButton} mt-4 w-full sm:w-auto`}
-              message={upholsteryQuoteMessage}
-            />
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <InstantEstimateLink serviceId="upholstery-cleaning" />
+              <ResponsiveQuoteLink
+                className={`${primaryButton} w-full sm:w-auto`}
+                message={upholsteryQuoteMessage}
+              />
+            </div>
           </div>
         </article>
       </section>

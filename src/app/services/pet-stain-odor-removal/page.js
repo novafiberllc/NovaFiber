@@ -3,6 +3,7 @@ import ServiceFAQ from "@/app/components/service-page/ServiceFAQ";
 import ServiceImage from "@/app/components/service-page/ServiceImage";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import Hero from "@/app/components/shared/Hero";
+import InstantEstimateLink from "@/app/components/shared/InstantEstimateLink";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { petTreatmentPriceFactors } from "@/app/components/main-page/pricing-data";
 import { businessInfo, contactLinks } from "@/lib/business";
@@ -369,10 +370,13 @@ export default function PetStainOdorRemovalPage() {
               Include clear photos of the full affected surface and close-ups
               of visible stains or problem areas.
             </p>
-            <ResponsiveQuoteLink
-              className={`${primaryButton} mt-4 w-full sm:w-auto`}
-              message={petTreatmentQuoteMessage}
-            />
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <InstantEstimateLink serviceId="pet-stain-odor-removal" />
+              <ResponsiveQuoteLink
+                className={`${primaryButton} w-full sm:w-auto`}
+                message={petTreatmentQuoteMessage}
+              />
+            </div>
           </div>
         </article>
       </section>

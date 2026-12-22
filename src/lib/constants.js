@@ -26,7 +26,17 @@ const menuItems = [
     ],
   },
   { href: "/#before-after", label: "Products" },
-  { href: "/#pricing", label: "Pricing" },
+  {
+    href: "/#pricing",
+    label: "Pricing",
+    children: [
+      { href: "/#pricing", label: "Pricing" },
+      {
+        href: "/instant-quote#quote-calculator",
+        label: "Instant Quote",
+      },
+    ],
+  },
   { href: "/service-area", label: "Area" },
   { href: "/#reviews", label: "Reviews" },
   { href: "/#faq", label: "FAQ" },

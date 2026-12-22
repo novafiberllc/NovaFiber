@@ -10,7 +10,7 @@ import { scrollToPageTop } from "@/lib/scroll";
 
 export default function MobileMenu({ tone = "light" }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isServicesOpen, setIsServicesOpen] = useState(false);
+  const [openSubmenuHref, setOpenSubmenuHref] = useState("");
   const [isScrollingUp, setIsScrollingUp] = useState(false);
   const [isPastHero, setIsPastHero] = useState(false);
   const [scrollDirection, setScrollDirection] = useState("down");
@@ -51,7 +51,7 @@ export default function MobileMenu({ tone = "light" }) {
 
   const toggleMenu = (event) => {
     if (isOpen) {
-      setIsServicesOpen(false);
+      setOpenSubmenuHref("");
     } else {
       menuTriggerRef.current = event.currentTarget;
     }
@@ -60,7 +60,7 @@ export default function MobileMenu({ tone = "light" }) {
 
   const closeMenu = (restoreFocus = false) => {
     setIsOpen(false);
-    setIsServicesOpen(false);
+    setOpenSubmenuHref("");
 
     if (restoreFocus) {
       requestAnimationFrame(() => menuTriggerRef.current?.focus());
@@ -81,7 +81,7 @@ export default function MobileMenu({ tone = "light" }) {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setIsOpen(false);
-        setIsServicesOpen(false);
+        setOpenSubmenuHref("");
         requestAnimationFrame(() => menuTriggerRef.current?.focus());
       }
     };
@@ -152,7 +152,11 @@ export default function MobileMenu({ tone = "light" }) {
         {/* Menu Items */}
         <nav aria-label="Mobile navigation" className="pt-4">
           <ul>
-            {menuItems.map((item) => (
+            {menuItems.map((item) => {
+              const isSubmenuOpen = openSubmenuHref === item.href;
+              const submenuId = `mobile-${item.label.toLowerCase()}-submenu`;
+
+              return (
               <li key={item.href} className="border-b border-gray-700">
                 {item.children ? (
                   <>
@@ -166,11 +170,13 @@ export default function MobileMenu({ tone = "light" }) {
                       </Link>
                       <button
                         type="button"
-                        aria-label={`${isServicesOpen ? "Collapse" : "Expand"} service links`}
-                        aria-expanded={isServicesOpen}
-                        aria-controls="mobile-services-submenu"
+                        aria-label={`${isSubmenuOpen ? "Collapse" : "Expand"} ${item.label} links`}
+                        aria-expanded={isSubmenuOpen}
+                        aria-controls={submenuId}
                         onClick={() =>
-                          setIsServicesOpen((isExpanded) => !isExpanded)
+                          setOpenSubmenuHref((current) =>
+                            current === item.href ? "" : item.href,
+                          )
                         }
                         className="flex min-h-11 min-w-11 items-center justify-center self-stretch rounded text-white transition-colors hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                       >
@@ -178,17 +184,17 @@ export default function MobileMenu({ tone = "light" }) {
                           aria-hidden="true"
                           size={20}
                           className={`transition-transform duration-200 ${
-                            isServicesOpen ? "rotate-180" : ""
+                            isSubmenuOpen ? "rotate-180" : ""
                           }`}
                         />
                       </button>
                     </div>
                     <div
-                      id="mobile-services-submenu"
-                      aria-hidden={!isServicesOpen}
-                      inert={!isServicesOpen ? true : undefined}
+                      id={submenuId}
+                      aria-hidden={!isSubmenuOpen}
+                      inert={!isSubmenuOpen ? true : undefined}
                       className={`grid bg-gray-900/40 transition-[grid-template-rows] duration-200 ease-out ${
-                        isServicesOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                        isSubmenuOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                       }`}
                     >
                       <ul className="overflow-hidden">
@@ -216,16 +222,8 @@ export default function MobileMenu({ tone = "light" }) {
                   </Link>
                 )}
               </li>
-            ))}
-            <li className="border-b border-gray-700">
-              <Link
-                href="/instant-quote#quote-calculator"
-                onClick={() => closeMenu()}
-                className="navbar-item flex min-h-11 items-center px-5 py-3 text-white transition-colors duration-200 hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                Instant Quote
-              </Link>
-            </li>
+              );
+            })}
           </ul>
         </nav>
         <a

@@ -5,6 +5,7 @@ import ServicePriceList from "@/app/components/service-page/ServicePriceList";
 import { homepagePricingGroups } from "@/app/components/main-page/pricing-data";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import Hero from "@/app/components/shared/Hero";
+import InstantEstimateLink from "@/app/components/shared/InstantEstimateLink";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { businessInfo, contactLinks } from "@/lib/business";
 import { carpetFaqs } from "@/lib/carpet-cleaning";
@@ -375,10 +376,13 @@ export default function CarpetCleaningPage() {
               and we&apos;ll review the room details, condition and treatment
               needs.
             </p>
-            <ResponsiveQuoteLink
-              className={`${primaryButton} mt-4 w-full sm:w-auto`}
-              message={carpetQuoteMessage}
-            />
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <InstantEstimateLink serviceId="carpet-cleaning" />
+              <ResponsiveQuoteLink
+                className={`${primaryButton} w-full sm:w-auto`}
+                message={carpetQuoteMessage}
+              />
+            </div>
           </div>
         </article>
       </section>

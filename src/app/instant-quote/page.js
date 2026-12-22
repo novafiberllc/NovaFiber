@@ -65,6 +65,7 @@ export default async function InstantQuotePage({ searchParams }) {
             </p>
           </div>
           <InstantQuoteWizard
+            key={initialService || "all-services"}
             initialService={initialService}
             submissionMode={submissionMode}
           />
