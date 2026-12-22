@@ -7,17 +7,33 @@ import { getQuoteSubmissionMode } from "@/lib/quote-submission.mjs";
 
 const canonicalUrl = `${businessInfo.siteUrl}/instant-quote`;
 const metadataDescription =
-  "Build a transparent starting estimate for NovaFiber upholstery, mattress and carpet cleaning services in the Chicago suburbs.";
+  "Get an instant cleaning cost estimate for sofas, upholstery, mattresses and carpets in Bolingbrook and the Chicago suburbs.";
+const socialImage = `${businessInfo.siteUrl}/image/hero1.jpg`;
 
 export const metadata = {
-  title: "Instant Cleaning Estimate | NovaFiber",
+  title: "Cleaning Cost Calculator | NovaFiber",
   description: metadataDescription,
   alternates: { canonical: canonicalUrl },
   openGraph: {
-    title: "Instant Cleaning Estimate | NovaFiber",
-    description: metadataDescription,
+    title: "Get Your Instant Cleaning Estimate | NovaFiber",
+    description:
+      "Calculate your estimated cleaning cost in minutes with the NovaFiber online quote calculator.",
     url: canonicalUrl,
+    siteName: "NovaFiber",
     type: "website",
+    locale: "en_US",
+    images: [
+      {
+        url: socialImage,
+        alt: "Professional sofa cleaning by NovaFiber",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Cleaning Cost Calculator | NovaFiber",
+    description: "Get your instant cleaning cost estimate.",
+    images: [socialImage],
   },
 };
 
