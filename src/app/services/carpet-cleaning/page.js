@@ -1,8 +1,11 @@
 import Link from "next/link";
 import ServiceFAQ from "@/app/components/service-page/ServiceFAQ";
 import ServiceImage from "@/app/components/service-page/ServiceImage";
+import ServicePriceList from "@/app/components/service-page/ServicePriceList";
+import { homepagePricingGroups } from "@/app/components/main-page/pricing-data";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import Hero from "@/app/components/shared/Hero";
+import InstantEstimateLink from "@/app/components/shared/InstantEstimateLink";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { businessInfo, contactLinks } from "@/lib/business";
 import { carpetFaqs } from "@/lib/carpet-cleaning";
@@ -48,6 +51,25 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": ["WebPage", "FAQPage"],
+      "@id": `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: "Carpet Cleaning in Bolingbrook, IL | NovaFiber",
+      description: metadataDescription,
+      inLanguage: "en-US",
+      isPartOf: { "@id": `${businessInfo.siteUrl}/#website` },
+      about: { "@id": `${canonicalUrl}#service` },
+      breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` },
+      mainEntity: carpetFaqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    },
+    {
       "@type": "LocalBusiness",
       "@id": businessInfo.businessId,
       name: businessInfo.name,
@@ -73,6 +95,7 @@ const structuredData = {
       description: metadataDescription,
       provider: { "@id": businessInfo.businessId },
       areaServed,
+      mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` },
     },
     {
       "@type": "BreadcrumbList",
@@ -97,18 +120,6 @@ const structuredData = {
           item: canonicalUrl,
         },
       ],
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${canonicalUrl}#faq`,
-      mainEntity: carpetFaqs.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: faq.answer,
-        },
-      })),
     },
   ],
 };
@@ -180,6 +191,9 @@ const primaryButton =
 const secondaryButton =
   "inline-flex min-h-11 items-center justify-center rounded border border-amber-700 px-4 py-3 text-center font-bold text-amber-700 hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700";
 const whiteSectionCardStyle = "border border-gray-200 bg-[#F7F7F7] shadow-sm";
+const pricingGroup = homepagePricingGroups.find(
+  (group) => group.id === "carpet-cleaning",
+);
 
 export default function CarpetCleaningPage() {
   return (
@@ -202,10 +216,9 @@ export default function CarpetCleaningPage() {
             message: carpetQuoteMessage,
           }}
           secondaryAction={{
-            label: "Call Us",
-            href: contactLinks.telephone,
-            actionType: "phone",
-            ariaLabel: "Call NovaFiber",
+            label: "Build Instant Estimate",
+            href: "/instant-quote?service=carpet-cleaning#quote-calculator",
+            ariaLabel: "Build a carpet cleaning estimate",
           }}
           backgroundImage="/image/services/carpet-cleaning.jpg"
           backgroundPositionClassName="bg-left md:bg-center"
@@ -238,7 +251,7 @@ export default function CarpetCleaningPage() {
             </nav>
           }
           trustItems={[
-            `★ ${businessInfo.googleRating} Google Rating (${businessInfo.googleReviewCount} reviews)`,
+            `★ ${businessInfo.googleRating} Google Rating`,
             businessInfo.location.label,
             "Professional Equipment",
             "Stain & Odor Treatment",
@@ -344,15 +357,9 @@ export default function CarpetCleaningPage() {
               <h2 className="text-3xl font-bold sm:text-4xl">
                 Carpet Cleaning Starting Price
               </h2>
-              <p className="mt-7 text-gray-500">
-                <span className="text-lg">{"from "}</span>
-                <span className="text-4xl font-bold text-gray-900">$50</span>
-                <span className="text-lg text-gray-700">{" per room"}</span>
-              </p>
+              <ServicePriceList group={pricingGroup} />
               <p className="mt-6 leading-relaxed text-gray-600">
-                $50 per room is a starting price. The final price depends on
-                room size and soil level, and stains, odors or additional
-                treatment may affect the total.
+                {pricingGroup.note}
               </p>
             </div>
 
@@ -377,10 +384,13 @@ export default function CarpetCleaningPage() {
               and we&apos;ll review the room details, condition and treatment
               needs.
             </p>
-            <ResponsiveQuoteLink
-              className={`${primaryButton} mt-4 w-full sm:w-auto`}
-              message={carpetQuoteMessage}
-            />
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <InstantEstimateLink serviceId="carpet-cleaning" />
+              <ResponsiveQuoteLink
+                className={`${primaryButton} w-full sm:w-auto`}
+                message={carpetQuoteMessage}
+              />
+            </div>
           </div>
         </article>
       </section>

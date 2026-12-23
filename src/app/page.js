@@ -50,6 +50,16 @@ const structuredData = {
       publisher: { "@id": businessInfo.businessId },
     },
     {
+      "@type": "WebPage",
+      "@id": `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: "Upholstery & Carpet Cleaning in Bolingbrook, IL | NovaFiber",
+      description: metadataDescription,
+      inLanguage: "en-US",
+      isPartOf: { "@id": `${businessInfo.siteUrl}/#website` },
+      about: { "@id": businessInfo.businessId },
+    },
+    {
       "@type": "LocalBusiness",
       "@id": businessInfo.businessId,
       name: businessInfo.name,

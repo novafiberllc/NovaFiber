@@ -2,6 +2,23 @@ import Image from "next/image";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { businessInfo, contactLinks } from "@/lib/business";
+import areaHeroImage from "../../../../public/image/area_hero.jpg";
+import homeHeroImage from "../../../../public/image/hero1.jpg";
+import carpetCleaningHeroImage from "../../../../public/image/services/carpet-cleaning.jpg";
+import couchSofaCleaningHeroImage from "../../../../public/image/services/couch-sofa/hero.jpg";
+import mattressCleaningHeroImage from "../../../../public/image/services/mattress-cleaning.jpg";
+import petStainOdorRemovalHeroImage from "../../../../public/image/services/pet-stain-odor-removal.jpg";
+import upholsteryCleaningHeroImage from "../../../../public/image/services/upholstery-cleaning.jpg";
+
+const heroImages = {
+  "/image/area_hero.jpg": areaHeroImage,
+  "/image/hero1.jpg": homeHeroImage,
+  "/image/services/carpet-cleaning.jpg": carpetCleaningHeroImage,
+  "/image/services/couch-sofa/hero.jpg": couchSofaCleaningHeroImage,
+  "/image/services/mattress-cleaning.jpg": mattressCleaningHeroImage,
+  "/image/services/pet-stain-odor-removal.jpg": petStainOdorRemovalHeroImage,
+  "/image/services/upholstery-cleaning.jpg": upholsteryCleaningHeroImage,
+};
 
 const buttonStyles = {
   primary:
@@ -49,7 +66,7 @@ const homeHero = {
     "Professional equipment",
     "Safe for pets & kids",
     "Discounts and Low Prices",
-    `★ ${businessInfo.googleRating} Google Rating (${businessInfo.googleReviewCount} reviews) | ${businessInfo.location.label}`,
+    `★ ${businessInfo.googleRating} Google Rating | ${businessInfo.location.label}`,
   ],
   primaryAction: {
     label: "Text Us",
@@ -101,8 +118,53 @@ export default function Hero({
           overlay,
         };
 
+  if (content.variant === "compact") {
+    return (
+      <section
+        className="w-full bg-gray-900 text-white"
+        style={{ backgroundColor: "#111827" }}
+      >
+        <div
+          data-main-content-start
+          className="mx-auto w-full max-w-360 pt-16 md:pt-21"
+        >
+          {breadcrumb && (
+            <div className="px-5 pt-5 text-white/90 sm:px-10 md:px-20">
+              {breadcrumb}
+            </div>
+          )}
+          <div className="px-5 pb-9 pt-4 sm:px-10 md:px-20 md:pb-11 desktop:pb-12">
+            <div className="max-w-5xl">
+              {content.eyebrow && (
+                <p className="mb-3 text-sm font-medium tracking-widest text-amber-300">
+                  {content.eyebrow}
+                </p>
+              )}
+              <h1 className="text-4xl font-bold leading-tight sm:text-5xl desktop:text-6xl">
+                {content.title}
+              </h1>
+              {content.description && (
+                <p className="mt-4 max-w-3xl text-lg leading-relaxed text-white/90">
+                  {content.description}
+                </p>
+              )}
+              {content.trustItems?.length > 0 && (
+                <p className="mt-4 text-sm font-medium text-white/75">
+                  {content.trustItems.join(" · ")}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   const resolvedBackgroundImage =
     content.backgroundImage || homeHero.backgroundImage;
+  const backgroundImageSource =
+    heroImages[resolvedBackgroundImage] || resolvedBackgroundImage;
+  const hasGeneratedPlaceholder = typeof backgroundImageSource !== "string";
 
   const imagePositionClassName = backgroundPositionClassName
     ? backgroundPositionClassName === "bg-left md:bg-center"
@@ -119,13 +181,17 @@ export default function Hero({
 
   if (content.variant === "home") {
     return (
-      <section className="relative w-full overflow-hidden">
+      <section
+        className="relative w-full overflow-hidden bg-gray-900"
+        style={{ backgroundColor: "#111827" }}
+      >
         <Image
-          src={resolvedBackgroundImage}
+          src={backgroundImageSource}
           alt=""
           aria-hidden="true"
           fill={true}
           preload={true}
+          placeholder={hasGeneratedPlaceholder ? "blur" : "empty"}
           sizes="100vw"
           className={`object-cover ${imagePositionClassName}`}
           style={backgroundStyle}
@@ -136,20 +202,38 @@ export default function Hero({
           data-main-content-start
           className="relative mx-auto flex w-full max-w-360 flex-col pt-16 md:pt-21"
         >
+          {breadcrumb && (
+            <div className="px-5 pt-5 text-white/90 sm:px-10 md:px-20">
+              {breadcrumb}
+            </div>
+          )}
           <div className="flex grow flex-col items-start justify-center gap-6 px-5 text-white sm:px-10 md:px-20">
-            <h1 className="mb-4 mt-20 md:mt-30 text-center text-4xl font-bold md:text-7xl">
+            <h1
+              className={`mb-4 text-center text-4xl font-bold md:text-7xl ${
+                breadcrumb ? "mt-10 md:mt-16" : "mt-20 md:mt-30"
+              }`}
+            >
               {content.title}
             </h1>
-            <ul className="list-inside list-disc self-start text-start text-lg sm:pl-12 md:text-xl">
-              {content.trustItems.map((item) => (
-                <li key={item} className="mb-2 text-2xl">
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <div className="sm:pl-12">
-              <ActionLink action={content.primaryAction} variant="home" />
-            </div>
+            {content.description && (
+              <p className="max-w-3xl text-lg leading-relaxed text-white/90 sm:pl-12 md:text-xl">
+                {content.description}
+              </p>
+            )}
+            {content.trustItems?.length > 0 && (
+              <ul className="list-inside list-disc self-start text-start text-lg sm:pl-12 md:text-xl">
+                {content.trustItems.map((item) => (
+                  <li key={item} className="mb-2 text-2xl">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {content.primaryAction && (
+              <div className="sm:pl-12">
+                <ActionLink action={content.primaryAction} variant="home" />
+              </div>
+            )}
           </div>
         </div>
         <BottomFade />
@@ -158,13 +242,17 @@ export default function Hero({
   }
 
   return (
-    <section className="relative w-full overflow-hidden">
+    <section
+      className="relative w-full overflow-hidden bg-gray-900"
+      style={{ backgroundColor: "#111827" }}
+    >
       <Image
-        src={resolvedBackgroundImage}
+        src={backgroundImageSource}
         alt=""
         aria-hidden="true"
         fill={true}
         preload={true}
+        placeholder={hasGeneratedPlaceholder ? "blur" : "empty"}
         sizes="100vw"
         className={`object-cover ${imagePositionClassName}`}
         style={backgroundStyle}

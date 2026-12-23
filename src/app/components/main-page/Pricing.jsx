@@ -1,87 +1,164 @@
+import Link from "next/link";
+import { Calculator, ChevronDown } from "lucide-react";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { contactLinks } from "@/lib/business";
+import { formatUsd } from "@/lib/instant-quote.mjs";
+import {
+  homepagePricingGroups,
+  petTreatmentPriceFactors,
+  petTreatmentPricing,
+} from "./pricing-data";
 
-const pricingGroups = [
-  {
-    title: "Couch & Sofa Cleaning",
-    items: [
-      { name: "2 Seats", price: "$109" },
-      { name: "3 Seats", price: "$129" },
-      { name: "4 Seats", price: "$139" },
-      { name: "5 Seats", price: "$149" },
-      { name: "6 Seats", price: "$159" },
-    ],
-    note: "Send us photos for a more accurate quote.",
-  },
-  {
-    title: "Mattress Cleaning",
-    items: [
-      { name: "King", price: "$139" },
-      { name: "Queen", price: "$129" },
-      { name: "Full", price: "$119" },
-      { name: "Twin XL", price: "$109" },
-      { name: "Twin", price: "$99" },
-    ],
-    note: "Starting prices may vary depending on mattress condition, stains and additional treatment required.",
-  },
-  {
-    title: "Other Upholstery",
-    items: [
-      { name: "Loveseat", price: "$99" },
-      { name: "Armchair", price: "$39" },
-      { name: "Ottoman", price: "$25" },
-      { name: "Chair / Barstool", price: "$5" },
-    ],
-    note: "Pricing may vary depending on size, material and condition.",
-  },
-];
+function Price({ item }) {
+  if (item.priceCents === null) {
+    return <span className="text-sm">Price upon review</span>;
+  }
+
+  return (
+    <>
+      <span className="text-xs font-normal text-gray-500">from </span>
+      {formatUsd(item.priceCents)}
+      {item.suffix && (
+        <span className="ml-1 text-xs font-normal text-gray-500">
+          {item.suffix}
+        </span>
+      )}
+    </>
+  );
+}
+
+function PriceContent({ group }) {
+  return (
+    <>
+      <div className="mt-4 grid gap-y-4 md:mt-5">
+        {group.sections.map((section, sectionIndex) => (
+          <section key={section.title || sectionIndex}>
+            {section.title && (
+              <h4 className="text-xs font-bold uppercase tracking-wider text-amber-700">
+                {section.title}
+              </h4>
+            )}
+            <dl className={section.title ? "mt-1" : ""}>
+              {section.items.map((item) => (
+                <div
+                  key={item.name}
+                  className="flex items-baseline justify-between gap-3 border-b border-gray-200 py-2 last:border-0"
+                >
+                  <dt className="min-w-0 text-sm leading-snug text-gray-700">
+                    {item.name}
+                  </dt>
+                  <dd className="shrink-0 text-right text-sm font-bold text-gray-900">
+                    <Price item={item} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+      </div>
+
+      <p className="mt-auto pt-4 text-sm leading-relaxed text-gray-500">
+        {group.note}
+      </p>
+    </>
+  );
+}
 
 function PriceCard({ group }) {
   return (
-    <article className="flex h-full flex-col rounded-4xl bg-white px-6 py-7 shadow-sm sm:px-8">
+    <article className="flex h-full flex-col rounded-4xl bg-white px-6 py-6 shadow-sm desktop:px-8">
       <h3 className="text-2xl font-bold">{group.title}</h3>
-
-      <dl className="mt-5">
-        {group.items.map((item) => (
-          <div
-            key={item.name}
-            className="flex items-baseline justify-between gap-4 border-b border-gray-200 py-3 first:pt-0"
-          >
-            <dt className="min-w-0 text-gray-700">{item.name}</dt>
-            <dd className="shrink-0 font-bold text-gray-900">
-              <span className="text-sm font-normal text-gray-500">
-                {"from "}
-              </span>
-              {item.price}
-            </dd>
-          </div>
-        ))}
-      </dl>
-
-      <p className="mt-auto pt-5 text-sm leading-relaxed text-gray-500">
-        {group.note}
-      </p>
+      <PriceContent group={group} />
     </article>
   );
 }
 
-function CarpetPriceCard() {
+function MobilePriceCard({ group, initiallyOpen }) {
   return (
-    <article className="flex h-full flex-col rounded-4xl bg-white px-6 py-7 shadow-sm sm:px-8">
-      <h3 className="text-2xl font-bold">Carpet Cleaning</h3>
+    <details
+      name="pricing-group"
+      open={initiallyOpen}
+      className="group rounded-3xl bg-white px-5 py-4 shadow-sm sm:px-6"
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700">
+        <h3 className="text-xl font-bold">{group.title}</h3>
+        <ChevronDown
+          aria-hidden="true"
+          className="shrink-0 text-amber-700 transition-transform group-open:rotate-180"
+          size={22}
+        />
+      </summary>
+      <PriceContent group={group} />
+    </details>
+  );
+}
 
-      <p className="mt-7 text-gray-500">
-        <span className="text-lg">{"from "}</span>
-        <span className="text-4xl font-bold text-gray-900">$50</span>
-        <span className="text-lg text-gray-700">{" per room"}</span>
-      </p>
+function PetTreatmentContent() {
+  return (
+    <>
+      <div className="mt-5 grid gap-7">
+        <div>
+          <p className="text-xl font-bold text-gray-900">
+            Pricing is provided after reviewing the affected surface, condition
+            and treatment needs.
+          </p>
+          <p className="mt-5 leading-relaxed text-gray-600">
+            Send us photos and details about the item or carpeted area, stain
+            and odor so we can provide a more accurate quote.
+          </p>
+        </div>
 
-      <p className="mt-6 leading-relaxed text-gray-600">
-        Pricing depends on room size and soil level. Additional stain or odor
-        treatment may affect the final price.
-      </p>
+        <div className="border-t border-gray-200 pt-7">
+          <h4 className="text-2xl font-bold">What Affects the Price?</h4>
+          <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {petTreatmentPriceFactors.map((factor) => (
+              <li key={factor} className="flex gap-3 text-gray-700">
+                <span aria-hidden="true" className="text-amber-700">
+                  &bull;
+                </span>
+                <span>{factor}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="mt-6 border-t border-gray-200 pt-5">
+        <p className="text-sm leading-relaxed text-gray-600">
+          Include clear photos of the full affected surface and close-ups of
+          visible stains or problem areas.
+        </p>
+      </div>
+    </>
+  );
+}
+
+function PetTreatmentCard() {
+  return (
+    <article className="rounded-4xl bg-white px-6 py-6 shadow-sm md:col-span-2 desktop:px-8">
+      <h3 className="text-2xl font-bold">{petTreatmentPricing.title}</h3>
+      <PetTreatmentContent />
     </article>
+  );
+}
+
+function MobilePetTreatmentCard() {
+  return (
+    <details
+      name="pricing-group"
+      className="group rounded-3xl bg-white px-5 py-4 shadow-sm sm:px-6"
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700">
+        <h3 className="text-xl font-bold">{petTreatmentPricing.title}</h3>
+        <ChevronDown
+          aria-hidden="true"
+          className="shrink-0 text-amber-700 transition-transform group-open:rotate-180"
+          size={22}
+        />
+      </summary>
+      <PetTreatmentContent />
+    </details>
   );
 }
 
@@ -107,11 +184,22 @@ export default function Pricing() {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-2">
-          {pricingGroups.map((group) => (
+        <div className="mt-10 space-y-3 md:hidden">
+          {homepagePricingGroups.map((group, index) => (
+            <MobilePriceCard
+              key={group.id}
+              group={group}
+              initiallyOpen={index === 0}
+            />
+          ))}
+          <MobilePetTreatmentCard />
+        </div>
+
+        <div className="mt-10 hidden grid-cols-2 gap-7 md:grid">
+          {homepagePricingGroups.map((group) => (
             <PriceCard key={group.title} group={group} />
           ))}
-          <CarpetPriceCard />
+          <PetTreatmentCard />
         </div>
 
         <aside
@@ -132,6 +220,13 @@ export default function Pricing() {
           </p>
 
           <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+            <Link
+              href="/instant-quote#quote-calculator"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded bg-amber-700 px-4 py-3 text-center font-bold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700"
+            >
+              <Calculator aria-hidden="true" size={19} />
+              Build Instant Estimate
+            </Link>
             <ResponsiveQuoteLink className="rounded bg-amber-700 px-4 py-3 text-center font-bold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700" />
             <a
               href={contactLinks.telephone}

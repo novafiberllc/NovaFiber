@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
-import { MoveRight } from "lucide-react";
+import { Calculator, MoveRight } from "lucide-react";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import { services } from "@/lib/constants";
 import { contactLinks } from "@/lib/business";
@@ -107,19 +107,28 @@ export default function Services() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
+        <div className="mt-10 flex flex-col items-center gap-5 text-center desktop:flex-row desktop:text-left">
           <p className="max-w-2xl text-gray-600">
             Not sure which service you need? Send us photos and we&apos;ll help
             you choose the right cleaning option.
           </p>
-          <a
-            href={contactLinks.sms}
-            aria-label="Get a quote via text message"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded bg-amber-700 px-4 py-2 font-bold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700"
-          >
-            <ActionIcon actionType="sms" />
-            Get a Quote
-          </a>
+          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+            <Link
+              href="/instant-quote#quote-calculator"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded bg-amber-700 px-4 py-2 font-bold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700"
+            >
+              <Calculator aria-hidden="true" size={19} />
+              Build Instant Estimate
+            </Link>
+            <a
+              href={contactLinks.sms}
+              aria-label="Get a quote via text message"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded border border-amber-700 px-4 py-2 font-bold text-amber-800 hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700"
+            >
+              <ActionIcon actionType="sms" />
+              Text for a Quote
+            </a>
+          </div>
         </div>
       </div>
     </section>

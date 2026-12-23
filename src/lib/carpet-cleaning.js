@@ -1,8 +1,15 @@
+import { homepagePricingGroups } from "./pricing.mjs";
+import { formatUsd } from "./instant-quote.mjs";
+
+const carpetRoomPrice = homepagePricingGroups
+  .find((group) => group.id === "carpet-cleaning")
+  .sections[0].items.find((item) => item.name === "Room").priceCents;
+
 const carpetFaqs = [
   {
     question: "How is carpet cleaning pricing calculated?",
     answer:
-      "Carpet cleaning starts at $50 per room. The final price depends on the number and size of the rooms, carpet construction, soil level, stains, odors and whether additional treatment is required.",
+      `Carpet cleaning starts at ${formatUsd(carpetRoomPrice)} per room. The final price depends on the number and size of the rooms, carpet construction, soil level, stains, odors and whether additional treatment is required.`,
   },
   {
     question: "What types of residential carpet can you clean?",

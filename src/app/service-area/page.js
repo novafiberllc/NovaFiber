@@ -60,7 +60,10 @@ const structuredData = {
       url: canonicalUrl,
       name: metadataTitle,
       description: metadataDescription,
+      inLanguage: "en-US",
+      isPartOf: { "@id": `${businessInfo.siteUrl}/#website` },
       about: { "@id": businessInfo.businessId },
+      breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` },
     },
     {
       "@type": "BreadcrumbList",
@@ -203,7 +206,7 @@ export default function ServiceAreaPage() {
             </nav>
           }
           trustItems={[
-            `★ ${businessInfo.googleRating} Google Rating (${businessInfo.googleReviewCount} reviews)`,
+            `★ ${businessInfo.googleRating} Google Rating`,
             "Based in Bolingbrook, IL",
             "Chicago Suburbs",
             "On-Site Cleaning Service",

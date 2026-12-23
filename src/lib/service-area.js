@@ -49,4 +49,9 @@ const serviceAreas = [
   "Western Springs, IL",
 ];
 
-export { serviceAreas };
+const cityCollator = new Intl.Collator("en-US", { sensitivity: "base" });
+const serviceAreaCities = serviceAreas
+  .map((area) => area.replace(/,\s*IL$/i, ""))
+  .sort((firstCity, secondCity) => cityCollator.compare(firstCity, secondCity));
+
+export { serviceAreaCities, serviceAreas };

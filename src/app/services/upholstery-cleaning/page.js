@@ -1,8 +1,11 @@
 import Link from "next/link";
 import ServiceFAQ from "@/app/components/service-page/ServiceFAQ";
 import ServiceImage from "@/app/components/service-page/ServiceImage";
+import ServicePriceList from "@/app/components/service-page/ServicePriceList";
+import { homepagePricingGroups } from "@/app/components/main-page/pricing-data";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import Hero from "@/app/components/shared/Hero";
+import InstantEstimateLink from "@/app/components/shared/InstantEstimateLink";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
 import { businessInfo, contactLinks } from "@/lib/business";
 import { serviceAreas } from "@/lib/service-area";
@@ -48,6 +51,25 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": ["WebPage", "FAQPage"],
+      "@id": `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: "Upholstery Cleaning in Bolingbrook, IL | NovaFiber",
+      description: metadataDescription,
+      inLanguage: "en-US",
+      isPartOf: { "@id": `${businessInfo.siteUrl}/#website` },
+      about: { "@id": `${canonicalUrl}#service` },
+      breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` },
+      mainEntity: upholsteryFaqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    },
+    {
       "@type": "LocalBusiness",
       "@id": businessInfo.businessId,
       name: businessInfo.name,
@@ -73,6 +95,7 @@ const structuredData = {
       description: metadataDescription,
       provider: { "@id": businessInfo.businessId },
       areaServed,
+      mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` },
     },
     {
       "@type": "BreadcrumbList",
@@ -97,18 +120,6 @@ const structuredData = {
           item: canonicalUrl,
         },
       ],
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${canonicalUrl}#faq`,
-      mainEntity: upholsteryFaqs.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: faq.answer,
-        },
-      })),
     },
   ],
 };
@@ -165,12 +176,9 @@ const processSteps = [
   },
 ];
 
-const prices = [
-  ["Loveseat", "$99"],
-  ["Armchair", "$39"],
-  ["Ottoman", "$25"],
-  ["Chair / Barstool", "$5"],
-];
+const pricingGroup = homepagePricingGroups.find(
+  (group) => group.id === "upholstery-cleaning",
+);
 
 const priceFactors = [
   "Type and size of the item",
@@ -208,10 +216,9 @@ export default function UpholsteryCleaningPage() {
             message: upholsteryQuoteMessage,
           }}
           secondaryAction={{
-            label: "Call Us",
-            href: contactLinks.telephone,
-            actionType: "phone",
-            ariaLabel: "Call NovaFiber",
+            label: "Build Instant Estimate",
+            href: "/instant-quote?service=upholstery-cleaning#quote-calculator",
+            ariaLabel: "Build an upholstery cleaning estimate",
           }}
           backgroundImage="/image/services/upholstery-cleaning.jpg"
           backgroundPosition="center"
@@ -244,7 +251,7 @@ export default function UpholsteryCleaningPage() {
             </nav>
           }
           trustItems={[
-            `★ ${businessInfo.googleRating} Google Rating (${businessInfo.googleReviewCount} reviews)`,
+            `★ ${businessInfo.googleRating} Google Rating`,
             businessInfo.location.label,
             "Professional Equipment",
             "Stain & Odor Treatment",
@@ -344,32 +351,17 @@ export default function UpholsteryCleaningPage() {
             STARTING PRICES
           </p>
 
-          <div className="grid gap-7 md:grid-cols-2 md:gap-0">
-            <div className="md:pr-8">
+          <div>
+            <div>
               <h2 className="text-3xl font-bold sm:text-4xl">
                 Upholstery Cleaning Prices
               </h2>
-              <dl className="mt-7">
-                {prices.map(([name, price]) => (
-                  <div
-                    key={name}
-                    className="flex items-baseline justify-between gap-4 border-b border-gray-200 py-3 first:pt-0 last:border-0"
-                  >
-                    <dt className="min-w-0 text-gray-700">{name}</dt>
-                    <dd className="shrink-0 font-bold text-gray-900">
-                      <span className="text-sm font-normal text-gray-500">
-                        {"from "}
-                      </span>
-                      {price}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <ServicePriceList group={pricingGroup} />
             </div>
 
-            <div className="border-t border-gray-200 pt-7 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+            <div className="mt-7 border-t border-gray-200 pt-7">
               <h2 className="text-3xl font-bold">What Affects the Price?</h2>
-              <ul className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-1 desktop:grid-cols-2">
+              <ul className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {priceFactors.map((factor) => (
                   <li key={factor} className="flex gap-3 text-gray-700">
                     <span aria-hidden="true" className="text-amber-700">
@@ -387,10 +379,13 @@ export default function UpholsteryCleaningPage() {
               Need a more accurate price? Send us photos of each item and
               we&apos;ll review the details.
             </p>
-            <ResponsiveQuoteLink
-              className={`${primaryButton} mt-4 w-full sm:w-auto`}
-              message={upholsteryQuoteMessage}
-            />
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <InstantEstimateLink serviceId="upholstery-cleaning" />
+              <ResponsiveQuoteLink
+                className={`${primaryButton} w-full sm:w-auto`}
+                message={upholsteryQuoteMessage}
+              />
+            </div>
           </div>
         </article>
       </section>

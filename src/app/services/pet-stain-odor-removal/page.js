@@ -3,7 +3,9 @@ import ServiceFAQ from "@/app/components/service-page/ServiceFAQ";
 import ServiceImage from "@/app/components/service-page/ServiceImage";
 import ActionIcon from "@/app/components/shared/ActionIcon";
 import Hero from "@/app/components/shared/Hero";
+import InstantEstimateLink from "@/app/components/shared/InstantEstimateLink";
 import ResponsiveQuoteLink from "@/app/components/shared/ResponsiveQuoteLink";
+import { petTreatmentPriceFactors } from "@/app/components/main-page/pricing-data";
 import { businessInfo, contactLinks } from "@/lib/business";
 import { serviceAreas } from "@/lib/service-area";
 import { petStainOdorFaqs } from "@/lib/pet-stain-odor-removal";
@@ -48,6 +50,25 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": ["WebPage", "FAQPage"],
+      "@id": `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: "Pet Stain & Odor Removal in Bolingbrook, IL | NovaFiber",
+      description: metadataDescription,
+      inLanguage: "en-US",
+      isPartOf: { "@id": `${businessInfo.siteUrl}/#website` },
+      about: { "@id": `${canonicalUrl}#service` },
+      breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` },
+      mainEntity: petStainOdorFaqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    },
+    {
       "@type": "LocalBusiness",
       "@id": businessInfo.businessId,
       name: businessInfo.name,
@@ -73,6 +94,7 @@ const structuredData = {
       description: metadataDescription,
       provider: { "@id": businessInfo.businessId },
       areaServed,
+      mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` },
     },
     {
       "@type": "BreadcrumbList",
@@ -97,18 +119,6 @@ const structuredData = {
           item: canonicalUrl,
         },
       ],
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${canonicalUrl}#faq`,
-      mainEntity: petStainOdorFaqs.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: faq.answer,
-        },
-      })),
     },
   ],
 };
@@ -168,17 +178,6 @@ const processSteps = [
   },
 ];
 
-const priceFactors = [
-  "Type and size of the affected surface",
-  "Upholstery or carpet material",
-  "Number of items or rooms",
-  "Size of the affected area",
-  "Type and age of the stain",
-  "Odor or contamination depth",
-  "Previous cleaning attempts",
-  "Additional treatment required",
-];
-
 const primaryButton =
   "rounded bg-amber-700 px-4 py-3 text-center font-bold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700";
 const secondaryButton =
@@ -206,10 +205,9 @@ export default function PetStainOdorRemovalPage() {
             message: petTreatmentQuoteMessage,
           }}
           secondaryAction={{
-            label: "Call Us",
-            href: contactLinks.telephone,
-            actionType: "phone",
-            ariaLabel: "Call NovaFiber",
+            label: "Build Instant Estimate",
+            href: "/instant-quote?service=pet-stain-odor-removal#quote-calculator",
+            ariaLabel: "Build a pet stain and odor treatment estimate",
           }}
           backgroundImage="/image/services/pet-stain-odor-removal.jpg"
           backgroundPositionClassName="bg-left md:bg-center"
@@ -242,7 +240,7 @@ export default function PetStainOdorRemovalPage() {
             </nav>
           }
           trustItems={[
-            `★ ${businessInfo.googleRating} Google Rating (${businessInfo.googleReviewCount} reviews)`,
+            `★ ${businessInfo.googleRating} Google Rating`,
             businessInfo.location.label,
             "Professional Equipment",
             "Targeted Stain & Odor Treatment",
@@ -363,7 +361,7 @@ export default function PetStainOdorRemovalPage() {
             <div className="border-t border-gray-200 pt-7 md:border-l md:border-t-0 md:pl-8 md:pt-0">
               <h2 className="text-3xl font-bold">What Affects the Price?</h2>
               <ul className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-1 desktop:grid-cols-2">
-                {priceFactors.map((factor) => (
+                {petTreatmentPriceFactors.map((factor) => (
                   <li key={factor} className="flex gap-3 text-gray-700">
                     <span aria-hidden="true" className="text-amber-700">
                       •
@@ -380,10 +378,13 @@ export default function PetStainOdorRemovalPage() {
               Include clear photos of the full affected surface and close-ups
               of visible stains or problem areas.
             </p>
-            <ResponsiveQuoteLink
-              className={`${primaryButton} mt-4 w-full sm:w-auto`}
-              message={petTreatmentQuoteMessage}
-            />
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <InstantEstimateLink serviceId="pet-stain-odor-removal" />
+              <ResponsiveQuoteLink
+                className={`${primaryButton} w-full sm:w-auto`}
+                message={petTreatmentQuoteMessage}
+              />
+            </div>
           </div>
         </article>
       </section>

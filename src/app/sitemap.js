@@ -1,17 +1,28 @@
 import { businessInfo } from "@/lib/business";
 
-const productionPaths = [
-  "",
-  "/service-area",
-  "/services/couch-sofa-cleaning",
-  "/services/upholstery-cleaning",
-  "/services/mattress-cleaning",
-  "/services/carpet-cleaning",
-  "/services/pet-stain-odor-removal",
+const productionPages = [
+  { path: "", lastModified: "2026-12-22" },
+  { path: "/instant-quote", lastModified: "2026-12-22" },
+  { path: "/service-area", lastModified: "2026-12-22" },
+  {
+    path: "/services/couch-sofa-cleaning",
+    lastModified: "2026-12-22",
+  },
+  {
+    path: "/services/upholstery-cleaning",
+    lastModified: "2026-12-22",
+  },
+  { path: "/services/mattress-cleaning", lastModified: "2026-12-22" },
+  { path: "/services/carpet-cleaning", lastModified: "2026-12-22" },
+  {
+    path: "/services/pet-stain-odor-removal",
+    lastModified: "2026-12-22",
+  },
 ];
 
 export default function sitemap() {
-  return productionPaths.map((path) => ({
+  return productionPages.map(({ path, lastModified }) => ({
     url: `${businessInfo.siteUrl}${path || "/"}`,
+    lastModified,
   }));
 }

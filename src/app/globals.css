@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@source not "../../.env*";
+@source not "../../env.example";
+@source "./components/instant-quote";
+@source "./instant-quote";
 
 :root {
   --background: #ffffff;
@@ -35,5 +39,16 @@ body {
 @layer components {
   .navbar-item {
     @apply text-white hover:text-gray-300 text-lg;
+  }
+
+  .quote-quantity-input {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+
+  .quote-quantity-input::-webkit-inner-spin-button,
+  .quote-quantity-input::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
   }
 }
